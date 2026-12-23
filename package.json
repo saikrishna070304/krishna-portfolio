@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --base ./",
+    "build:pages": "vite build --base ./ --outDir dist-pages && node pages.mjs",
     "start": "node server.mjs",
     "preview": "vite preview",
     "check": "node verify.mjs",

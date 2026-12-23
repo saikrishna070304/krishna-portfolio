@@ -1,8 +1,8 @@
 # Krishna Modukuri · Portfolio
 
-[**Open the live portfolio**](https://krishna-modukuri.krishnasssss-2400.chatgpt.site/) · [Featured projects](https://krishna-modukuri.krishnasssss-2400.chatgpt.site/#featured) · [Experience](https://krishna-modukuri.krishnasssss-2400.chatgpt.site/#experience) · [Résumé](https://krishna-modukuri.krishnasssss-2400.chatgpt.site/Krishna-Resume.pdf)
+[**Open the live portfolio**](https://saikrishna070304.github.io/krishna-portfolio/) · [Featured projects](https://saikrishna070304.github.io/krishna-portfolio/#featured) · [Experience](https://saikrishna070304.github.io/krishna-portfolio/#experience) · [Résumé](https://saikrishna070304.github.io/krishna-portfolio/Krishna-Resume.pdf)
 
-[![Krishna Modukuri, Salesforce Certified Agentforce Specialist and Associate Analyst at Hitachi Digital](public/evidence/krishna-card.jpg)](https://krishna-modukuri.krishnasssss-2400.chatgpt.site/)
+[![Krishna Modukuri, Salesforce Certified Agentforce Specialist and Associate Analyst at Hitachi Digital](public/evidence/krishna-card.jpg)](https://saikrishna070304.github.io/krishna-portfolio/)
 
 I built this single-page portfolio to show how I work with Salesforce, enterprise data quality and generative AI. Each headline result links to its supporting work, dataset checks or credential. Visitors can explore the three featured projects, compare seven case studies and download a summary for a specific role.
 
@@ -31,9 +31,15 @@ npm run preview
 
 ## Deployment
 
-The public site serves a self-contained static release. It requires no GitHub API, GitHub Pages, external database or credentials. The repository contains the complete React source and the optimized media used in production. It can be cloned and built without another repository.
+The portfolio is self-contained. This repository includes the React source and all optimized media. It runs without a backend, API credentials or a second repository.
 
-To publish another copy, serve the contents of `dist/` over HTTPS. Preserve the folder structure and serve `.bin` as binary files. HTTPS enables the accelerated animation on compatible browsers. A new permanent address should also be reflected in the canonical, preview and structured data URLs in `index.html`.
+### GitHub Pages
+
+Run `npm run build:pages` to generate `dist-pages/` with relative asset paths and the GitHub Pages address in the canonical link, social previews and structured data. Publish the contents of that folder, including `.nojekyll`, to the root of the `gh-pages` branch. Changes to `main` alone do not update the live site.
+
+### Independent hosting
+
+Run `npm run build` and serve the contents of `dist/` over HTTPS. Preserve the folder structure and serve `.bin` as binary files. HTTPS enables accelerated animation on compatible browsers. If the permanent address changes, update the canonical, preview and structured data URLs in `index.html`.
 
 ## Project files
 
