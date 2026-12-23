@@ -1,0 +1,104 @@
+/* Local luminance drives a transparent tint. Keep text and rims inexpensive to paint. */
+:root {--shadow:0 1px 1px #0d020cfa;--nav-gap:18px}
+main,main *,footer,.toolbar,.section :is(.project,.paper),.project-body .points {text-shadow:var(--shadow)}
+:where(main) .pill.primary,:where(main) .pill.primary * {text-shadow:none}
+.glass,.glass:is(:hover,:focus-within) {box-shadow:none}
+.glass:not(:hover)::before{display:none}
+html:not([data-reading]) .site .glass {
+ background-color:rgb(20 4 16 / var(--veil,.14));
+ transition:border-color .16s;
+}
+html:not([data-reading]) .site .toolbar.glass{background-color:rgb(18 3 16 / max(.27,var(--veil,.27)))}
+@media (prefers-contrast:more) {
+ html:not([data-reading]) .site .glass{background-color:#180914e0}
+}
+html[data-reading] .site .glass {background-color:#190719df}
+@media (prefers-reduced-motion:no-preference){
+ .entered {animation:arrive .25s cubic-bezier(.18,.65,.32,1)}
+ @keyframes arrive {from{opacity:.87;translate:0 6px} to{opacity:1;translate:0 0}}
+}
+:root[data-still] .motion-status {display:none}
+.motion-status {position:absolute;bottom:-1px;left:6%;right:6%;height:2px;overflow:hidden;border-radius:2px;pointer-events:none}
+.motion-status:not([hidden])::after {content:'';position:absolute;height:100%;width:30%;background:linear-gradient(90deg,transparent,#ffb686,#ff7130,transparent);animation:priming 1.25s ease-in-out infinite}
+@keyframes priming {from{transform:translateX(-100%)}to{transform:translateX(335%)}}
+.metrics a>div {min-width:0}
+.hero .metrics a {gap:.7em;border-radius:13px}
+.hero .metrics b {font-variant-numeric:tabular-nums}
+.hero .metrics small {line-height:1.28;text-wrap:balance}
+.proof-arrow {display:inline-flex;vertical-align:top;margin:.12em 0 0 .38em;color:#ffb491;opacity:.9}
+.metrics a:is(:hover,:focus-visible) .proof-arrow{opacity:1;color:white}
+.metrics a:is(:hover,:focus-visible){background-color:#ffffff11}
+.metrics a:nth-child(-n+2){border-bottom:1px solid #ffede526}
+.milestones>li:target,#credential-3:target,#dataset-results:target {outline:1px solid #ffb689;outline-offset:4px;border-radius:12px;background-color:#ff7c391f}
+#credential-3:target,#dataset-results:target {outline-offset:6px}
+#dataset-results:focus-visible,#job-details:focus-visible{outline-offset:5px}
+.proof-links a {display:inline-flex;align-items:center;gap:.35em;flex-wrap:wrap}
+@media(min-width:1001px) and (min-aspect-ratio:1/1) {
+ .hero .metrics a{padding-inline:clamp(.74em,1.17vw,1.4em)}
+ .hero .metrics b {font-size:clamp(22px,1.95vw,36px)}
+ .hero .metrics a>svg{flex:none}
+ .hero .metrics small{font-size:clamp(13px,1vw,16px)}
+ .hero .metrics a+a:before{background-color:#ffede52e}
+ .hero .metrics a:nth-child(odd):before{display:none}
+}
+@media(max-width:1200px) {
+ .hero .metrics a .proof-arrow svg {display:block;width:13px;height:13px}
+}
+@media(max-width:1000px) and (min-width:581px) {
+ .hero .metrics a:nth-child(-n+2){border-bottom:0}
+}
+@media(max-width:1000px) and (min-height:530px),(max-aspect-ratio:1/1) and (min-height:530px) {
+ :root{--nav-gap:calc(18.5svh + 17px)}
+ #portrait{transform:translate(-50%,calc(-50% - var(--shield)*.66))}
+ .hero .focus p{font-size:clamp(15px,2svh,17px);line-height:1.38}
+ .hero .focus .areas{margin-bottom:.84em;padding-top:.56em;font-size:clamp(13px,3.42vw,16px)}
+ .hero .metrics a{min-width:0}
+ .hero .metrics small{font-size:clamp(12px,3.39vw,14px)}
+ .hero .focus .actions{gap:8px}
+ .results .project,.section .glass{min-width:0}
+ .section .glass button,.section .glass a{overflow-wrap:anywhere}
+}
+@media(max-aspect-ratio:4/5) {
+ #portrait{width:160lvh;top:45lvh;mask-image:linear-gradient(black 0% 78%,transparent)}
+ .hero .identity {margin-bottom:clamp(38px,calc(47svh - 153px),48svh)}
+ .hero .focus {padding:.98em 1.12em}
+ .hero .focus .disciplines {font-size:clamp(21px,5.65vw,31px)}
+ .hero .focus p{margin:.51em 0 .66em}
+ .hero .metrics a {padding:.77em .92em}
+ .hero .metrics b {font-size:clamp(21px,5.9vw,28px)}
+ .hero .metrics a>svg {display:none}
+ .hero .metrics small {margin-top:.22em}
+ .hero .roles button {min-height:48px}
+}
+@media(max-width:374px) {
+ .hero .focus .actions .pill,.hero .focus .actions button{padding-inline:.72em;font-size:12.5px}
+ .hero .focus .areas {font-size:12px}
+ .hero .focus {padding:.95em}
+ .hero .metrics a {padding-inline:.7em}
+ .hero .metrics small{font-size:12px}
+ .hero .focus .actions svg{display:none}
+ .hero .focus .primary>span {display:none}
+ .hero .identity{max-width:100%}
+}
+@media (min-width:1001px) and (min-aspect-ratio:1/1) {
+  .section,footer {transform:none}
+  .hero .identity,.hero .focus,.hero-base>*,.split>:first-child,.split>:nth-child(2),.map-source,.map-results {transition:translate .16s ease}
+}
+@media (max-aspect-ratio:4/5) {
+  #portrait {width:max(200vw,160svh);top:max(56.25vw,45svh)}
+  .hero .metrics a {padding-block:.6em}
+  .hero .roles button {padding-block:.72em}
+}
+@media (max-width:374px) and (max-height:680px) {
+  .hero .focus .disciplines{font-size:20px}
+  .hero .focus p{font-size:14px;margin:.48em 0}
+  .hero .focus .areas{padding-top:.42em;margin-bottom:.67em}
+  .hero .focus .actions>*{min-height:40px}
+  .hero .metrics a{padding-block:.42em}
+  .hero .metrics b{font-size:20px}
+  .hero .metrics small{line-height:1.18}
+  .hero .metrics a>div {width:100%}
+}
+.qc-list>strong{display:block;font-size:16px;margin-bottom:.48em}
+html:not([data-reading]) .site .glass:hover {border-color:#ffede486}
+html:not([data-reading]) .site .hero .metrics a:nth-child(-n+2){border-radius:0}

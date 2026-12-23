@@ -1,0 +1,23 @@
+{
+  "name": "krishna-portfolio",
+  "private": true,
+  "version": "7.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base ./",
+    "start": "node server.mjs",
+    "preview": "vite preview",
+    "check": "node verify.mjs",
+    "test": "npm run check"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5",
+    "vite": "8.4.5"
+  }
+}

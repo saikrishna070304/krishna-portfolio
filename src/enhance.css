@@ -1,0 +1,325 @@
+/* Glass stays clear. Only the text shadows respond to a brighter portrait. */
+:root {--shade:.88;--shadow:0 1px 3px #0b020aff,0 2px 8px rgb(17 3 10 / var(--shade));--bright:#ff9a66}
+#portrait canvas {width:100%;height:100%}
+main,footer,.toolbar,#job-details .points,.project-body .points,.body-copy,.level li,.recruiter,.finder {text-shadow:var(--shadow)}
+.glass {
+  background:radial-gradient(175px circle at var(--px,0) var(--py,0),rgb(255 255 255 / var(--glint,0)),transparent),
+    linear-gradient(128deg,#ffffff17,transparent 32% 70%,#ffffff0c) padding-box;
+}
+@keyframes enter {from{translate:0 9px;opacity:.74}to{translate:0 0;opacity:1}}
+.entered {animation:enter .34s ease-out}
+@media(hover:hover) {
+  html:not([data-still]) :is(.identity,.focus,.project,.paper):hover {transform:translateY(-2px)}
+}
+html[data-still] {scroll-behavior:auto}
+html[data-still] * {animation:none!important;transition:none!important}
+html[data-still] .glass {--glint:0!important}
+html[data-reading] .glass,html[data-reading] .expanded nav {background-color:#140b18a6;border-color:#ffffff6b}
+html[data-reading] {--soft:white;--bright:#ffb289;--accent:#ff884f}
+html[data-reading] .label {color:#ffba93}
+html[data-reading] :is(.body-copy,.points,.org,.teaser,.level,.project-body p) {line-height:1.76}
+.pill.primary,.pill span,button.circle:hover {color:#1e0d08}
+.pill.primary span {color:#451809}
+.toolbar {padding-inline:1.5em .83em}
+nav {gap:clamp(11px,1.45vw,26px)}
+.header-tools {gap:.15em}
+.header-tools .pill {margin-left:.5em}
+.find {width:clamp(35px,2.95vw,47px);height:40px;border-radius:50%}
+.find[aria-pressed=true] {background:#ffffff20;color:var(--bright)}
+.find:disabled {opacity:.65;cursor:default}
+.topbar .toolbar {min-height:53px}
+.hero {display:flex;flex-direction:column;height:auto;min-height:100svh;justify-content:center;gap:1.8em;padding:calc(var(--nav) + 1.6em) 0 max(3.6svh,1.2em)}
+.intro {flex:1;width:100%;padding:0;align-items:center}
+.identity,.focus {padding:clamp(22px,2.12vw,36px);position:static}
+.identity {min-width:calc(28 * var(--u))}
+.identity .place {margin-top:1.2em}
+.identity .socials {margin-top:1em}
+.focus {align-self:auto;margin:0;width:calc(30.5 * var(--u))}
+.focus h2 {font-size:calc(3.1 * var(--u))}
+.focus .disciplines {font-size:calc(2.88 * var(--u));line-height:1.1}
+.focus-label {text-transform:uppercase;font-weight:740;letter-spacing:.13em;font-size:.78em;margin-bottom:.7em;color:var(--bright)}
+.focus p {font-size:clamp(14px,1.09 * var(--u),19px);max-width:24em;line-height:1.55;margin:1em 0 1.3em auto}
+.actions,.about-links,.summary-actions,.share-link,.summary-open {display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
+.actions {justify-content:flex-end}
+.actions .pill {margin:0;gap:.7em;--size:clamp(40px,3.15 * var(--u),52px);font-size:clamp(13px,.97 * var(--u),17px);padding-left:1.06em}
+.summary-open {min-height:clamp(40px,3.15 * var(--u),52px);border:1px solid #ffffff68;border-radius:50px;padding:0 1.12em;font-weight:740;gap:.58em;font-size:clamp(13px,.97 * var(--u),17px)}
+.summary-open:hover,.summary-roles button:hover,.flow button:hover,.level button:hover {border-color:var(--bright);color:var(--bright)}
+.hero-base {display:grid;gap:1em;width:100%;position:relative}
+.roles,.metrics {position:static;border-radius:clamp(16px,1.45vw,24px)}
+.roles button {padding:1.05em 1.55em;line-height:1.35}
+.roles button[aria-pressed=true] svg {transform:none}
+.metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.metrics a {display:flex;gap:1.1em;align-items:center;justify-content:flex-start;padding:1.15em 1.65em;position:relative;border-radius:inherit}
+.metrics a+a:before {content:'';position:absolute;left:0;height:51%;width:1px;background:var(--line)}
+.metrics a:hover {background:#ffffff0b}
+.metrics svg {color:var(--bright)}
+.metrics b {font-size:clamp(27px,2.3 * var(--u),42px);line-height:1.1;letter-spacing:-.04em}
+.metrics small {display:block;font-size:clamp(12px,.93 * var(--u),16px);font-weight:570;margin-top:.28em;line-height:1.35}
+.stat b span {font-size:inherit}
+.share-link {gap:.5em;min-height:42px;font-weight:670;white-space:nowrap}
+.share-link:hover,.details-toggle:hover {color:var(--bright)}
+.section,#about {margin-top:clamp(56px,6.5 * var(--u),112px)}
+.about-links {gap:1.7em;margin-top:1.45em}
+.about-links .link {margin:0}
+.job-choice {margin-top:2.2em}
+.job-choice button {position:relative;padding:.8em 0 .95em 1.6em;border:0}
+.job-choice button:before {position:absolute;content:"";left:.31em;top:0;bottom:0;width:1px;background:var(--line)}
+.job-choice button:first-child:before {top:1.55em}
+.job-choice button:last-child:before {bottom:calc(100% - 1.55em)}
+.job-choice button:after {position:absolute;content:"";top:1.28em;left:.05em;width:.55em;height:.55em;background:#ffd0b9;border-radius:100%}
+.job-choice button[aria-pressed=true]:after {background:var(--accent);box-shadow:0 0 0 5px #ff672d36}
+.job-choice small {line-height:1.4;font-size:.73em;margin-top:.32em}
+.job-choice small+small {font-size:.68em;color:#ffcaaf}
+.milestones {margin:1.3em 0}
+.milestones li {border-color:#ffd0b984}
+.details-toggle {width:100%;border-top:1px solid var(--line);padding:1.1em 0 .3em;font-weight:730}
+#work-points ul {margin-top:1em}
+.hint {font-size:.97em;color:var(--soft)}
+.level li {padding:0;border:0}
+.level button {min-height:40px;padding:.52em .96em;border:1px solid var(--line);border-radius:12px}
+.level button[aria-pressed=true],.flow button[aria-pressed=true],.summary-roles button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:#1e0d08;text-shadow:none;font-weight:720}
+.evidence {padding:.5em 1.2em;border-left:2px solid var(--accent);margin-top:1.25em;scroll-margin:1em}
+.evidence b {display:block;margin-bottom:.5em}
+.evidence a,.examples a {display:flex;align-items:center;gap:.8em;border-top:1px solid var(--line);padding:.75em 0;font-weight:620}
+.evidence a svg:last-child,.examples a svg:last-child {margin-left:auto}
+.evidence a:hover,.examples a:hover {color:var(--bright)}
+.credentials .link {margin-top:.38em;font-size:.96em}
+.credentials>div {align-items:flex-start}
+.proof-id {font-size:.94em}
+.architecture {max-width:56em}
+.flow {display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.7em;align-items:center}
+.flow>svg {color:var(--bright)}
+.flow button {display:flex;align-items:center;justify-content:center;gap:.68em;padding:.85em;border:1px solid var(--line);border-radius:14px;font-weight:670;height:100%}
+.architecture p {display:flex;align-items:baseline;gap:1em;margin-top:1em;line-height:1.6}
+.architecture p b {color:#ffb589;white-space:nowrap;font-size:.87em}
+.compare .flow button {flex-direction:column;padding:.8em .34em}
+.recruiter {width:min(585px,44vw);max-height:92dvh;margin:auto auto auto max(4vw,(100vw - 1500px)/2);padding:1.7em 2em;color:white;overflow:auto;overscroll-behavior:contain;animation:arrive .18s ease-out}
+.recruiter::backdrop {background:transparent}
+.recruiter .eyebrow {margin:0}
+.recruiter h2 {font-size:clamp(24px,2.1vw,36px);margin:.5em 0;line-height:1.18}
+.recruiter h3 {font-size:1.23em}
+.recruiter p {margin:.54em 0;line-height:1.45}
+.recruiter>.link {font-size:.97em;padding:.2em 0}
+.summary-roles {display:flex;gap:.47em;flex-wrap:wrap;margin:1.35em 0}
+.summary-roles button {border:1px solid var(--line);border-radius:22px;padding:.66em 1.1em;font-weight:660;font-size:.92em}
+.summary-metrics {display:grid;grid-template-columns:1fr 1fr;margin:.96em 0;gap:1em;font-weight:630;font-size:.94em}
+.summary-metrics b {font-size:1.6em;color:#ffb48c;display:block;line-height:1.32}
+.summary-actions {margin-top:1em;gap:.6em 1.45em;font-size:.93em}
+.summary-actions .pill {font-size:1em}
+@media(max-width:1170px){
+  .toolbar {padding-inline:1.25em .75em}
+  nav {gap:1.16vw}
+  .identity,.focus {padding:1.45em}
+  .metrics a {padding:1.1em 1em;gap:.72em}
+  .roles button {padding-inline:1.1em}
+  .actions .pill span,.actions .summary-open svg {display:none}
+  .actions .pill,.actions .summary-open {padding:0 1em}
+}
+@media(max-width:1000px){
+  .header-tools {gap:.42em}
+  .find {width:40px}
+  .metrics a {padding:1.04em}
+  .metrics a>svg {display:none}
+  .identity,.focus {padding:1.3em}
+  .focus {width:33.5vw}
+  .focus .disciplines {font-size:3.12vw}
+  .recruiter {width:min(535px,72vw)}
+  .roles button {padding:1.2em .9em}
+  .actions .pill,.actions .summary-open {font-size:12px}
+}
+@media(max-width:800px){
+  :root {font-size:15px}
+  .focus {width:36vw}
+  .section,#about {margin-top:3.3em}
+  .paper {padding:1.4em}
+  .body-copy {font-size:1.02em}
+  .stat span {font-size:.94em}
+  .stat b {margin-top:.52em}
+  .place,.level li,.level button,.project-body .stack li {font-size:14px}
+  .project-filter .search input {font-size:16px}
+  .chapter-nav button {min-height:42px}
+  .credentials>div {gap:1em}
+  .credentials .circle {height:39px;width:39px}
+  .recruiter {width:min(580px,92vw);margin:auto;padding:1.25em}
+  .recruiter h2 {font-size:1.56em}
+  .summary-roles button {font-size:.88em;padding:.7em .85em}
+  .flow button {flex-direction:column;gap:.42em;padding:.77em .2em;font-size:14px}
+  .flow,.compare .flow {gap:.38em}
+  .summary-actions {gap:.85em 1.2em}
+  .header-tools .pill {margin-left:.25em}
+  .identity .socials {margin-top:.6em}
+  .roles button {line-height:1.3;font-size:13px}
+  .identity h1 {font-size:6.4vw}
+  .metrics b {font-size:24px}
+  .job-choice button {font-size:1.18em}
+  .sidebar .job-choice button:last-child {padding-bottom:.6em}
+  .header-tools {gap:.15em}
+}
+@media(max-aspect-ratio:1/1) and (max-width:1060px) {
+  .hero {padding-top:calc(var(--nav) + .35em);gap:.78em;padding-bottom:1.25em;justify-content:flex-start}
+  .intro {display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;flex:auto;gap:1em}
+  .identity {display:grid;grid-template-columns:auto auto;column-gap:1em;align-items:center;padding:.82em 1.2em .94em}
+  .identity .socials {display:none}
+  .identity h1 {font-size:min(10.6vw,5.5svh);grid-column:1}
+  .identity .place {grid-column:2;grid-row:1/3;padding-left:1em;border-left:1px solid var(--line);font-size:14px;max-width:120px;margin:0;line-height:1.4;gap:.44em}
+  .identity .hello {font-size:clamp(14px,1.84svh,20px);margin-bottom:.34em;line-height:1.15}
+  .focus {align-self:flex-end;width:min(100%,485px);margin-top:max(0px,50svh - var(--nav) - 8.2em);padding:1.2em 1.35em}
+  .focus .disciplines,.focus h2 {font-size:clamp(23px,5.9vw,37px);line-height:1.13;text-wrap:balance}
+  .focus h2 br {display:none}
+  .focus .disciplines span:not(:last-child) {padding-right:.24em}
+  .focus p {font-size:15px;margin:.75em 0 .95em auto;line-height:1.48;max-width:26em}
+  .actions .pill,.actions .summary-open {padding:0 1.14em;font-size:13px;--size:41px;min-height:41px}
+  .actions .summary-open svg {display:block}
+  .hero-base {gap:.78em}
+  .roles button {display:flex;align-items:center;justify-content:center;text-align:center;padding:.92em .55em;line-height:1.32;font-size:clamp(13px,3.35vw,16px)}
+  .roles button .index,.roles button svg {display:none}
+  .roles button span:nth-child(2) {text-wrap:balance;max-width:7.5em}
+  .roles button[aria-pressed=true] {color:#ffb28b}
+  .metrics a {padding:1em 1.1em}
+}
+@media(max-width:580px){
+  .metrics {grid-template-columns:1fr 1fr}
+  .metrics a:nth-child(odd):before {display:none}
+  .metrics a {padding:.7em 1em;line-height:1.1;gap:.74em}
+  .metrics a:nth-child(-n+2) {padding-bottom:.54em}
+  .metrics a:nth-child(n+3) {padding-top:.54em}
+  .metrics small {font-size:12.5px;margin-top:.29em;line-height:1.28}
+  .metrics b {font-size:24px}
+  .identity,.focus,.metrics,.roles {border-radius:18px}
+  .toolbar {padding-inline:.94em .77em}
+  .header-tools {gap:0}
+  .find,.toggle {width:38px}
+  .header-tools .pill {padding:0 1em;font-size:13px}
+  .header-tools .pill span {display:none}
+  .recruiter .summary-roles {display:grid;grid-template-columns:repeat(4,1fr);gap:.36em}
+  .summary-roles button {padding:.8em .33em;text-align:center;font-size:clamp(12px,3.25vw,15px)}
+  .architecture p {display:block}
+  .architecture p b {display:block;margin-bottom:.36em}
+  .flow button {font-size:clamp(12px,3.2vw,14px)}
+  .flow,.compare .flow {gap:.24em}
+  .flow>svg {width:12px}
+  .about-links {gap:1em;font-size:.92em}
+  .feedback-line,.save-filter {font-size:13px}
+  .filters {gap:.4em}
+  .filters button {font-size:13px;padding:.86em .81em;min-height:41px}
+  .contact-list {padding:.8em}
+  .credentials .circle {width:33px;height:33px}
+  .credentials .circle svg {width:19px}
+  .credentials>div {gap:.85em}
+  .hint {font-size:14px}
+  .filters {flex-wrap:wrap}
+}
+@media(max-width:380px){
+  .toolbar {padding-inline:.72em}
+  .toolbar .wordmark {font-size:19px}
+  .toolbar .pill {font-size:12px;padding-inline:.75em}
+  .find,.toggle {width:35px}
+  .summary-open {gap:.28em}
+  .focus,.identity {padding:.95em}
+  .identity {padding-block:.74em;gap:.1em .88em}
+  .identity .place {font-size:13px}
+  .actions .summary-open svg {display:none}
+  .actions .pill,.actions .summary-open {padding:0 1em}
+  .metrics a {padding-inline:.85em}
+  .metrics small {font-size:12px}
+  .heading {flex-wrap:wrap}
+  .roles button {font-size:12px}
+  .recruiter {padding:1em}
+}
+@media(max-width:340px){
+  .toolbar .wordmark {font-size:17px}
+  .find,.toggle {width:32px}
+  .toolbar .pill {padding-inline:.55em}
+  .flow {display:flex;flex-direction:column}
+  .flow>svg {transform:rotate(90deg)}
+  .flow button {width:100%;flex-direction:row}
+  .contact-list {padding:.55em}
+  .compare .flow button {flex-direction:row}
+  .actions .pill,.actions .summary-open {font-size:12px;padding:0 .85em}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1){
+  .hero {gap:1.12em;padding:calc(var(--nav) + .75em) 0 1em}
+  .identity,.focus {padding:1em}
+  .identity .place {margin-top:.7em}
+  .focus .disciplines,.focus h2 {font-size:clamp(19px,3.1vw,30px)}
+  .focus p {font-size:13px;margin:.7em 0}
+  .actions .pill,.actions .summary-open {padding:0 .68em}
+  .metrics a {padding:.7em 1em}
+}
+.disciplines em {font-style:normal;white-space:nowrap;display:block}
+.disciplines em span {color:var(--accent)}
+@media(max-aspect-ratio:1/1) and (max-width:1060px){
+  .focus .disciplines {font-size:min(5.3vw,28px);line-height:1.19;text-wrap:wrap}
+  .disciplines em {display:inline}
+  .disciplines em:last-child {display:block}
+  .identity {padding-block:.7em}
+  .hero,.hero-base {gap:.65em}
+  .focus {padding:1em 1.14em}
+  .focus p {margin:.6em 0 .8em auto;line-height:1.4}
+  .hero {padding-bottom:.85em}
+}
+@media(max-width:580px) and (max-aspect-ratio:1/1){
+  .metrics a {padding-block:.6em}
+  .metrics a:nth-child(n+3) {padding-top:.46em}
+  .metrics a:nth-child(-n+2) {padding-bottom:.46em}
+  .focus .disciplines {font-size:5.18vw}
+  .focus {margin-top:max(0px,50svh - var(--nav) - 8.45em)}
+  .roles button {padding:.83em .5em}
+}
+@media(max-width:380px) and (max-aspect-ratio:1/1){
+  .focus .disciplines {font-size:21px}
+  .disciplines em {display:block}
+  .identity {padding-block:.62em}
+  .focus {padding:.94em}
+}
+@media(max-width:580px) and (min-aspect-ratio:1/1){
+  .hero {padding-top:calc(var(--nav) + 1em)}
+  .intro {gap:.8em;flex-wrap:wrap}
+  .focus {width:max(245px,50%);margin-left:auto}
+  .actions .pill,.actions .summary-open {padding-inline:.56em}
+  .focus .disciplines {font-size:20px}
+}
+.focus-label,.reset-focus {display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.focus-label {margin:-.48em 0 .78em;letter-spacing:0}
+.focus-label .share-link {font-size:clamp(12px,.94vw,15px);color:white;min-height:36px}
+.focus-label .reset-focus {text-transform:uppercase;font-weight:720;letter-spacing:.08em;min-height:36px}
+.focus-label button:hover {color:#ffceb5}
+.implementation .points {margin-top:.94em}
+.implementation>h4 {display:none}
+.recruiter {scrollbar-width:thin}
+@media(min-width:1080px){
+  .recruiter {width:min(565px,40.5vw);margin-left:max(3vw,(100vw - 1500px)/2)}
+  /* Keep expanded project details in two readable columns beside the portrait. */
+  .results:not(.compare) .project.chosen {
+    display:grid;grid-template-columns:41.5% 43%;justify-content:space-between;
+    grid-template-rows:auto auto 1fr auto;
+  }
+  .results:not(.compare) .chosen .project-top {grid-area:1/1}
+  .results:not(.compare) .chosen .project-body {display:contents}
+  .results:not(.compare) .chosen .project-label {padding:0}
+  .results:not(.compare) .chosen .project-label .meta {padding-right:3.3em}
+  .results:not(.compare) .chosen .architecture {grid-area:2/1}
+  .results:not(.compare) .chosen .implementation {grid-area:1/2/3/3}
+  .results:not(.compare) .implementation>h4 {display:block;margin-top:.38em}
+  .results:not(.compare) .chosen .technology {grid-area:3/2}
+  .results:not(.compare) .chosen .resources {grid-area:3/1;align-self:start}
+  .results:not(.compare) .chosen .chapter-nav {grid-area:4/1/5/3}
+  .results:not(.compare) .chosen .flow button {flex-direction:column;padding:.85em .45em}
+  .results:not(.compare) .chosen .architecture p {display:block}
+  .results:not(.compare) .chosen .architecture p b {margin-right:1em}
+  .results:not(.compare) .chosen .flow {gap:.5em}
+  .results:not(.compare) .chosen .architecture h4 {margin-top:1.55em}
+  .results:not(.compare) .chosen .technology h4 {margin-top:1.4em}
+}
+@media(max-width:800px) {
+  .focus-label {margin:-.5em 0 .34em}
+  .focus-label .reset-focus {font-size:11px}
+  .recruiter {max-height:94dvh}
+  .recruiter .summary-roles {margin:.92em 0}
+  .recruiter .summary-actions {gap:.6em 1em;margin-top:.58em}
+  .recruiter .summary-actions .share-link {min-height:38px}
+  .recruiter .examples a {padding-block:.68em}
+}
+@media(min-width:381px) and (max-width:580px){
+  .focus .disciplines {font-size:min(5.36vw,26px)}
+}

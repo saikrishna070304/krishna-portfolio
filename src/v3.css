@@ -1,0 +1,137 @@
+/* Give the compositor separate surfaces for visible sections. A change at
+   the edge of the header should not have to repaint all the glass panels. */
+.hero,.section,footer {transform:translateZ(0)}
+
+/* Case studies */
+.showcase {grid-template-columns:39% 48%;align-items:center}
+.showcase .eyebrow {margin-bottom:1em}
+.pick-story h2 {line-height:1.02}
+.story-list {margin-top:1.85em}
+.story-list button {width:100%;display:flex;align-items:center;gap:1em;line-height:1.33;font-weight:710;font-size:1.08em;border-top:1px solid var(--line);padding:1.21em 0}
+.story-list small {display:block;margin-top:.45em;color:var(--soft);font-size:.85em;font-weight:520}
+.story-no {color:var(--bright);font-weight:750;letter-spacing:.06em;font-size:.8em}
+.story-list button svg {margin-left:auto;opacity:.72;transform:rotate(-45deg)}
+.story-list button:is(:hover,[aria-pressed=true]) {border-color:var(--bright);color:#ffae83}
+.story-list button[aria-pressed=true] svg {opacity:1;transform:rotate(0)}
+.story-list button[aria-pressed=true] .story-no {color:#1e0d08;background:var(--accent);padding:.47em;border-radius:50%;text-shadow:none;letter-spacing:0}
+.pick-story .link {margin-top:.74em}
+.case>.row {gap:1em}
+.case .label {display:flex;align-items:center;gap:.76em}
+.case .phase {margin-right:auto}
+.star-story[aria-pressed=true] {border-color:var(--bright);color:var(--bright)}
+.star-story[aria-pressed=true] svg {fill:currentColor}
+.case-body {animation:arrive .22s ease-out}
+.case-body h3 {font-size:clamp(23px,1.92vw,34px);margin:.72em 0 .87em;line-height:1.17}
+.case-results {display:grid;grid-template-columns:1fr 1fr;gap:1.45em;border-block:1px solid var(--line);padding:1.16em 0 1.25em;margin-bottom:1.4em}
+.case-results b,.case-results small {display:block}
+.case-results b {font-size:clamp(32px,2.8vw,48px);font-weight:750;line-height:1.09;color:#ffab7d;letter-spacing:-.05em}
+.case-results small {font-size:.93em;line-height:1.4;margin-top:.4em;font-weight:580}
+.case-results>div+div {border-left:1px solid var(--line);padding-left:1.6em}
+.case-body h4 {font-size:1.1em;font-weight:750;margin:1.14em 0 .24em}
+.case-body p {color:var(--soft);line-height:1.56}
+.case-actions,.case-actions button,.quick-links {display:flex;gap:.65em;align-items:center;flex-wrap:wrap}
+.case-actions {margin-top:1.65em;gap:.72em 1.4em}
+.case-actions button {font-weight:670;min-height:42px}
+.case-actions button:hover {color:var(--bright)}
+.case-actions .link {margin:0}
+.case-actions .pill.primary {color:#1e0d08}
+
+/* Compact index and case details */
+.results:not(.compare) .project:not(.chosen) {padding:1.55em 1.8em}
+.results .project:not(.chosen) .project-label {display:grid;grid-template-columns:48% 38%;justify-content:space-between;align-items:center;flex:1}
+.project-summary {grid-area:1/2/4/3}
+.project-summary .deliverable {display:block;font-size:1.06em;font-weight:720;line-height:1.36}
+.project-summary .stack-sample {margin-top:.83em}
+.project:not(.chosen) .project-label strong {margin:.46em 0 .36em}
+.project:not(.chosen) .project-label .teaser {line-height:1.48;font-size:.98em}
+.project:not(.chosen) .meta {min-height:22px}
+.quick-links {gap:1.24em;margin-top:.56em}
+.quick-links .link {margin-top:0;font-size:.92em;min-height:36px}
+.project:not(.chosen) .project-toggle {align-items:flex-start}
+@media(min-width:801px) and (max-width:1150px){
+  .showcase {grid-template-columns:43% 53%}
+  .story-list button {font-size:1em;gap:.66em}
+  .results .project:not(.chosen) .project-label {grid-template-columns:54% 38%}
+  .project:not(.chosen) .project-label {padding-right:4em}
+}
+@media(max-width:800px){
+  .showcase {grid-template-columns:1fr;align-items:start}
+  .pick-story h2 br {display:none}
+  .story-list {margin-top:1.2em}
+  .story-list button {gap:.7em;padding:1em 0;font-size:1em}
+  .story-list small {font-size:13px}
+  .case>.row {gap:.72em;flex-wrap:wrap}
+  .case .label {font-size:11px;letter-spacing:.045em}
+  .case-results {gap:.8em}
+  .case-results>div+div {padding-left:1.12em}
+  .case-actions {gap:.6em 1.15em;font-size:14px}
+  .case-actions .pill {gap:.52em;padding-left:1.13em}
+  .case-body h3 {font-size:1.5em}
+  .results .project:not(.chosen) .project-label {display:block}
+  .results:not(.compare) .project:not(.chosen) {padding:1.27em}
+  .project:not(.chosen) .meta {min-height:34px}
+  .project-summary {display:block;padding-top:.92em}
+  .project-summary .deliverable {font-size:.97em;color:#ffb58d}
+  .quick-links {font-size:.97em}
+  .project .stack-sample span {font-size:13px}
+  .project .project-label strong {font-size:1.31em}
+  .project-head .heading {flex-wrap:wrap}
+}
+@media(max-width:390px){
+  .case-actions button {font-size:13px}
+  .case-results b {font-size:29px}
+  .case>.row {gap:.6em}
+  .case .phase {order:3;width:100%}
+  .case-actions .pill {font-size:12px}
+}
+@media(min-width:1151px) {
+  .showcase {grid-template-columns:37.5% 38%}
+  .case.paper {padding:clamp(23px,1.9vw,35px)}
+  .case-body h3 {font-size:clamp(22px,1.85vw,32px)}
+  .case-results {gap:.72em}
+  .case-results>div+div {padding-left:1.04em}
+  .case-body h4 {margin-top:.93em}
+  .case-body p {line-height:1.53}
+  .case-actions {margin-top:1.34em}
+}
+.story-no {width:2.27em;height:2.27em;flex-shrink:0;display:grid;place-items:center}
+.pick-story .story-list button[aria-pressed=true] .story-no {padding:0}
+
+/* The header keeps the same ten destinations on compact and wide displays. */
+.nav-full {display:none}
+nav a {white-space:nowrap}
+@media(min-width:1181px) {
+  .toolbar {width:min(92vw,1590px);font-size:clamp(12.6px,.96vw,16px)}
+  nav {gap:clamp(11px,1.21vw,22px)}
+  .toolbar .pill {font-size:1em}
+}
+@media(min-width:1001px) and (max-width:1180px) {
+  .toggle {display:grid;place-items:center;width:44px;height:44px}
+  .site:has(.expanded)>div {visibility:hidden}
+  nav {display:none;position:absolute;inset:calc(100% + 12px) 0 auto;padding:12px 18px 18px;max-height:calc(100dvh - var(--nav));overflow:auto}
+  .expanded nav {border:1px solid var(--line);border-radius:22px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;background:linear-gradient(125deg,#ffffff19,transparent 32% 70%,#ffffff0d)}
+  nav a {font-size:16px;border-top:1px solid var(--line);padding-block:16px}
+}
+@media(max-width:1180px) {
+  .nav-short {display:none}
+  .nav-full {display:inline}
+  nav a {white-space:normal}
+  .expanded nav {max-height:calc(100dvh - var(--nav) - 1.45em)}
+}
+@media(max-width:470px) {
+  .expanded nav {gap:0 1.2em;padding:.6em 1.1em 1.2em}
+  nav a {font-size:clamp(13px,3.7vw,16px)}
+}
+.beyond {align-items:stretch}
+.beyond .sidebar {display:flex;flex-direction:column;justify-content:center}
+.interest-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.interest-grid li {display:flex;align-items:center;gap:1em;min-height:6.7em;padding:1.22em;font-size:1.06em;font-weight:660;line-height:1.4}
+.interest-grid svg {color:var(--bright)}
+#credentials .sidebar h2 {font-size:clamp(28px,3.22vw,57px)}
+@media(max-width:800px){
+  .interest-grid li {padding:1em;font-size:.94em;gap:.7em;align-items:flex-start;flex-direction:column}
+  #credentials .sidebar h2 {font-size:clamp(28px,7vw,42px)}
+}
+/* Let the exact first-frame CSS poster remain visible until decoding finishes. */
+#portrait canvas {visibility:hidden}
+.story-list button svg {margin-right:.4em}
