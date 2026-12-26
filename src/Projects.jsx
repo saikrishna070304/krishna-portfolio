@@ -1,5 +1,5 @@
-import {exportPdf} from './report';
 import {Launch} from './Workspace';
+import {ProjectSummary} from './ProjectSummary';
 import {Featured} from './Featured';
 import {Architecture} from "./Architecture";
 import React,{useState,useLayoutEffect,useEffect} from 'react';
@@ -7,16 +7,10 @@ import {links,projects} from './profile';
 import {Out,Points,Search,Icon,Copy} from './UI';
 import {areas,wordsMatch,setFragment,areaID} from './navigation';
 
-const atAGlance={
-  'sales-analytics':['1,000+ CRM and sales records',['Python','Pandas','SQL','Power BI']],
-  'project-r':['20,010 evaluation and training records',['Python','LLMs','SQLite']],
-  'crm-automation':['10+ tasks automated',['Salesforce','Flow Builder']],
-  'e-commerce':['Shopping cart and SQL load testing',['JavaScript','SQL','HTML','CSS']],
-  'meal-finder':['Live meal search',['JavaScript','REST API']],
-  'atelier':['Image uploads and outfit matching',['React','TypeScript','Tailwind CSS']],
-  'digital-resume':['Responsive web résumé',['React','GitHub Pages']]
-};
 const storageKey='krishna-saved-projects';
+// Lead with Salesforce and keep public projects together.
+const groupOrder=p=>p.areas.includes('Salesforce')?0:p.links?1:2;
+const directory=[...projects].sort((a,b)=>groupOrder(a)-groupOrder(b));
 function readSaved(){
   try{
     const ids=JSON.parse(localStorage.getItem(storageKey)||'[]');
@@ -32,13 +26,7 @@ function Details({p,move,count,collapse}){
       <h4 className="label">What I built</h4>
       <Points points={p.points}/>
     </div>
-    <div className="technology">
-      <h4 className="label">Tech stack</h4>
-      <ul className="stack">{p.stack.map(item=><li key={item}>{item}</li>)}</ul>
-    </div>
     <div className="resources">
-      <Launch project={p}/>
-      {p.links?.map(([text,href])=><Out key={text} href={href} className="link">{text}<Icon id="up" size={17}/></Out>)}
       <div className="copy-link"><Copy label={'link to '+p.title} value={urlFor(p)}/>{location.protocol==='file:'?'Section ID':'Project link'}</div>
     </div>
     {move&&<div className="chapter-nav row">
@@ -49,17 +37,12 @@ function Details({p,move,count,collapse}){
   </div>
 }
 function Practice(){
-  return <div className="practice" id="practice">
-    <div className="row glass practice-heading">
-      <h2>Coding practice<span>.</span></h2>
-      <Out href={links.GitHub} className="link">GitHub profile <Icon id="up"/></Out>
-    </div>
-    <div>{['Python','Java','C'].map(lang=>{
-      const repo='codemind-'+lang.toLowerCase();
-      return <Out key={repo} className="glass" href={links.GitHub+'/'+repo}>
-        <Icon id="GitHub" size={25}/><div><h3>{lang} practice</h3><p>{repo}</p></div><Icon id="up" size={19}/>
-      </Out>
-    })}</div>
+  return <div className="practice-links glass" id="practice">
+    <Out href={links.GitHub}><Icon id="GitHub" size={24}/>Coding practice</Out>
+    <div>{['Python','Java','C'].map(lang=>
+      <Out key={lang} href={links.GitHub+'/codemind-'+lang.toLowerCase()} aria-label={lang+' practice on GitHub'}>
+        {lang}<Icon id="up" size={16}/>
+      </Out>)}</div>
   </div>
 }
 export function Projects({route,role}){
@@ -76,8 +59,8 @@ export function Projects({route,role}){
       expand(route.project?.id||null);
     }
   },[route]);
-  const filtered=projects.filter(p=>{
-    const text=[...atAGlance[p.id].flat(),p.title,p.short,p.group,p.highlight,p.state,p.teaser,...p.points,...p.stack].join(' ');
+  const filtered=directory.filter(p=>{
+    const text=[...(p.results||[]).flat(),...(p.tools||[]),p.title,p.short,p.group,p.highlight,p.state,p.teaser,...p.points,...p.stack].join(' ');
     return (comparing?saved.includes(p.id):area==='All'||p.areas.includes(area))&&wordsMatch(text,search);
   });
   function toggleSaved(id){
@@ -104,11 +87,11 @@ export function Projects({route,role}){
     <section id="projects" className="section" aria-labelledby="directory-heading">
     <div className="project-head glass paper">
       <div className="row heading">
-        <div><p className="eyebrow">Project directory</p><h2 id="directory-heading">All Projects<span>.</span></h2></div>
-        <div className="shortlist"><button className="save-filter" aria-pressed={comparing} onClick={()=>changeArea(comparing?'All':'Saved')}>
+        <h2 id="directory-heading">All Projects<span>.</span></h2>
+        {(!!saved.length||comparing)&&<div className="shortlist"><button className="save-filter" aria-pressed={comparing} onClick={()=>changeArea(comparing?'All':'Saved')}>
           <Icon id={saved.length>1?'compare':'save'} size={18}/>{saved.length>1?'Compare saved':'Saved'} ({saved.length})
         </button>
-        {!!saved.length&&<button className="save-filter export-list" onClick={()=>exportPdf(role,null,saved)}><Icon id="download" size={16}/>Shortlist PDF</button>}</div>
+        {!!saved.length&&<button className="save-filter export-list" onClick={async()=>{const {exportPdf}=await import('./report');exportPdf(role,null,saved)}}><Icon id="download" size={16}/>Shortlist PDF</button>}</div>}
       </div>
       <div className="project-filter row">
         <div role="group" aria-label="Project category" className="filters">
@@ -117,8 +100,8 @@ export function Projects({route,role}){
         <Search value={search} setValue={v=>{setSearch(v);expand(null)}} placeholder="Search projects or tools"/>
       </div>
       <div className="row feedback-line">
-        <span role="status">{filtered.length} {filtered.length===1?'project':'projects'}</span>
-        <span>{comparing?'Saved on this device':saved.length>1?'Select Compare saved to review your picks.':'Save two projects to compare them.'}</span>
+        <span role="status">{area!=='All'||search?filtered.length+' '+(filtered.length===1?'project':'projects'):''}</span>
+        {comparing?<span>Saved on this device</span>:saved.length===1?<span>Save one more to compare.</span>:null}
       </div>
     </div>
     <div className={'results'+(comparing?' compare':'')}>
@@ -126,31 +109,34 @@ export function Projects({route,role}){
         const selected=saved.includes(p.id);
         const active=comparing||open===p.id;
         const move=offset=>show(filtered[(i+offset+filtered.length)%filtered.length].id);
-        const heading=<>
-          <span className="meta"><Icon id={p.icon} size={22}/><span className="label">{p.group}</span>{p.state&&<span className="phase">{p.state}</span>}</span>
-          <strong>{active?p.title:p.short||p.title}</strong>
-          <span className="teaser">{p.teaser}</span>
-          {!active&&<span className="project-summary">
-            <span className="deliverable">{atAGlance[p.id][0]}</span>
-            <span className="stack-sample">{atAGlance[p.id][1].map(s=><span key={s}>{s}</span>)}</span>
-          </span>}
-        </>;
         return <article key={p.id} id={p.id} className={'project glass'+(active?' chosen':'')} onKeyDown={e=>{
           if(comparing)return;
           if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
           if(e.key==='Escape'&&active)show(null,p.id);
         }}>
-          <div className="project-top">
-            {comparing?<div className="project-label">{heading}</div>:
-              <h3><button className="project-toggle" onClick={()=>show(active?null:p.id,p.id)} aria-expanded={active} aria-controls={active?p.id+'-body':undefined}>
-                <span className="project-label">{heading}</span>
-                <span className="circle"><Icon id={active?'minus':'plus'}/></span>
-              </button></h3>}
-            <button className="circle bookmark" aria-pressed={selected} aria-label={'Save '+p.title} title={selected?'Remove from saved':'Save for comparison'} onClick={()=>toggleSaved(p.id)}><Icon id="save" size={18}/></button>
+          <div className="project-intro">
+            <div className="row project-category">
+              <span className="meta"><Icon id={p.icon} size={20}/><span className="label">{p.group}</span>{p.state&&<span className="phase">{p.state}</span>}</span>
+              <button className="circle bookmark" aria-pressed={selected} aria-label={'Save '+p.title} title={selected?'Remove from saved':'Save for comparison'} onClick={()=>toggleSaved(p.id)}><Icon id="save" size={18}/></button>
+            </div>
+            <h3>{active?p.title:p.short||p.title}</h3>
+            <ProjectSummary project={p} expanded={active}/>
+            <div className="project-actions">
+              <Launch project={p}/>
+              {p.links?.map(([text,href])=>{
+                const primary=text==='Live product'||text==='Web demo';
+                return <Out key={href} href={href} className={primary?'demo-launch':'project-external'}
+                  aria-label={text+' · '+(p.short||p.title)}>
+                  {text==='GitHub'&&<Icon id="GitHub" size={17}/>}{text}
+                  {text!=='GitHub'&&<Icon id="up" size={16}/>}
+                </Out>
+              })}
+              {!comparing&&<button className="project-toggle" onClick={()=>show(active?null:p.id,p.id)}
+                aria-expanded={active} aria-controls={active?p.id+'-body':undefined}>
+                {active?'Hide details':'View details'}<Icon id={active?'minus':'plus'} size={16}/>
+              </button>}
+            </div>
           </div>
-          {!active&&p.links?.some(([label])=>label.startsWith('Live')||label.startsWith('GitHub'))&&
-            <div className="quick-links">{p.links.map(([label,url])=>
-              <Out key={label} className="link" href={url}>{label} <Icon id="up" size={15}/></Out>)}</div>}
           {active&&<Details p={p} count={filtered.length} move={comparing?null:move} collapse={()=>show(null,p.id)}/>}
         </article>
       })}

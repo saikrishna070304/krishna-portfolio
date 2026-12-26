@@ -1,33 +1,21 @@
-import React,{useState} from 'react';
+import React,{useId,useState} from 'react';
 import {Icon} from './UI';
-import {projects} from './profile';
+import {months,regions,salesRows,total,asPercent} from './sales';
 
 export function Options({label,values,active,choose,style=''}){
   return <div className={'option-row '+style} role="group" aria-label={label}>
     {values.map((item,i)=><button key={item} type="button" aria-pressed={i===active} onClick={()=>choose(i)}>{item}</button>)}
   </div>
 }
-const months=['Jan','Feb','Mar','Apr','May','Jun'];
-const regions=['All regions','North','South','West'];
-// Synthetic closed-won revenue (USD thousands), wins and all closed opportunities.
-const records=[
-  [[18,4,10],[23,5,11],[20,4,10],[35,7,12],[29,6,13],[42,9,14]],
-  [[12,3,7],[21,5,8],[32,6,10],[19,4,9],[39,9,13],[44,10,15]],
-  [[21,5,11],[15,3,6],[29,7,11],[23,5,9],[27,6,11],[38,8,13]]
-];
-const total=rows=>rows.reduce((sum,row)=>sum.map((v,i)=>v+row[i]),[0,0,0]);
-const asPercent=(n,d)=>(100*n/d).toFixed(1)+'%';
 function Sales(){
   const [region,filter]=useState(0),[metric,measure]=useState(0),[month,inspect]=useState(5);
-  const rows=months.map((_,i)=>region?records[region-1][i]:total(records.map(r=>r[i])));
+  const rows=salesRows(region);
   const [revenue,won,closed]=total(rows);
   const series=rows.map(row=>row[metric]);
   const max=Math.max(...series);
   const [amount,wins,opportunities]=rows[month];
   const format=n=>metric?String(n):'$'+n+'k';
   return <>
-    <h2>Sales performance<span>.</span></h2>
-    <p className="tool-intro">Explore six months of sample CRM data. Select a region, then a month to inspect the pipeline.</p>
     <Options label="Sales region" values={regions} active={region} choose={filter}/>
     <div className="kpi-grid" aria-live="polite" aria-atomic="true">
       <div><small>Revenue</small><b>${revenue}k</b></div>
@@ -54,6 +42,7 @@ function Pipeline({steps,active}){
     <li key={name} aria-current={i===active?'step':undefined} className={i<=active?'on':''}><span>{i<active?<Icon id="check" size={15}/>:i+1}</span>{name}</li>)}</ol>
 }
 function Scholarship(){
+  const slider=useId();
   const [gpa,setGpa]=useState(8.2),[need,changeNeed]=useState(true),[state,step]=useState('draft');
   const eligible=gpa>=7.5&&need;
   const reset=()=>{setGpa(8.2);changeNeed(true);step('draft')};
@@ -68,8 +57,8 @@ function Scholarship(){
   return <>
     <p className="tool-intro">This sample rule routes applications with a GPA of at least 7.5 and confirmed financial need to a reviewer.</p>
     <div className="input-surface">
-      <label className="row" htmlFor="sample-gpa">GPA out of 10 <strong>{gpa.toFixed(1)}</strong></label>
-      <input id="sample-gpa" type="range" min="0" max="10" step="0.1" value={gpa} onChange={e=>{setGpa(+e.target.value);step('draft')}}/>
+      <label className="row" htmlFor={slider}>GPA out of 10 <strong>{gpa.toFixed(1)}</strong></label>
+      <input id={slider} type="range" min="0" max="10" step="0.1" value={gpa} onChange={e=>{setGpa(+e.target.value);step('draft')}}/>
       <label className="check-field"><input type="checkbox" checked={need} onChange={e=>{changeNeed(e.target.checked);step('draft')}}/>Financial need confirmed</label>
     </div>
     <Pipeline active={state==='approved'?2:state==='review'?1:0} steps={['Application','Review','Award']}/>
@@ -106,7 +95,6 @@ function Recruitment(){
 function CRM(){
   const [mode,set]=useState(0);
   return <>
-    <h2>Salesforce workflows<span>.</span></h2>
     <Options label="CRM workflow" values={['Scholarships','Campus hiring']} active={mode} choose={set}/>
     {mode?<Recruitment/>:<Scholarship/>}
   </>
@@ -125,7 +113,6 @@ function Assistant(){
   const reset=()=>{pick(2);update('ready')};
   const ended=['done','denied','stopped'].includes(phase);
   return <>
-    <h2>Project-R<span>.</span></h2>
     <p className="tool-intro">Pick a simulated voice command. The assistant routes it to a specialist and asks before changing device data.</p>
     <div className="commands" role="group" aria-label="Simulated voice commands">
       {commands.map(([,text],i)=><button key={text} aria-pressed={task===i} onClick={()=>{pick(i);update('ready')}}>
@@ -145,14 +132,26 @@ function Assistant(){
     <p className="demo-note">Simulated responses only. Your microphone and files stay private.</p>
   </>
 }
+export const demos=[
+  {id:'crm-automation',tab:'CRM automation',short:'Salesforce',title:'Salesforce workflows',Body:CRM},
+  {id:'sales-analytics',tab:'Sales dashboard',short:'Analytics',title:'Sales performance',Body:Sales},
+  {id:'project-r',tab:'Project-R',short:'Project-R',title:'Agent permissions',Body:Assistant}
+];
+export function DemoView({id}){
+  const {Body,title}=demos.find(d=>d.id===id);
+  return <div className="simulator" data-demo={id} key={id}>
+    <div className="simulator-head">
+      <h3>{title}</h3>
+      <span className="sandbox-label">Demo · Sample data</span>
+    </div>
+    <Body/>
+  </div>
+}
 export function Demo({id,change}){
-  const i=projects.findIndex(p=>p.id===id);
-  const Body=[Sales,Assistant,CRM][i];
   return <>
-    <Options label="Select a project demo" style="demo-switch" values={['Analytics','Project-R','Salesforce']} active={i} choose={idx=>change(projects[idx].id)}/>
+    <Options label="Select a project demo" style="demo-switch" values={demos.map(d=>d.short)} active={demos.findIndex(d=>d.id===id)} choose={idx=>change(demos[idx].id)}/>
     <div className="demo-view" key={id}>
-      <div className="sandbox-label">Simulation · Sample data</div>
-      <Body/>
+      <DemoView id={id}/>
       <a className="link" href={'#'+id}>View full project <Icon id="up" size={16}/></a>
     </div>
   </>

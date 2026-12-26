@@ -1,0 +1,105 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Portfolio frame review</title>
+<style>
+body{background:#222;color:#fff;font:16px system-ui;margin:8px}
+iframe{border:none;transform-origin:top left;position:absolute;top:96px}
+#mobile{left:74vw}
+button{padding:5px 12px;margin-right:6px}
+output{display:block;font:14px monospace}
+</style>
+<button id="run">Review 240 frames</button>
+<button data-frame="0">Home</button><button data-frame="32">About</button><button data-frame="65">Featured</button><button data-frame="111">Projects</button><button data-frame="176">Skills</button><button data-frame="239">Contact</button>
+<button id="flow">Continuous scroll</button>
+<button id="fast">Fast scroll</button>
+<output id="a"></output><output id="b"></output>
+<iframe id="desktop" width="1440" height="900" src="./"></iframe>
+<iframe id="mobile" width="390" height="844" src="./"></iframe>
+<script type="module">
+const cases=['desktop','mobile'].map((id,i)=>({
+  box:document.getElementById(id),log:document.querySelector(i?'#b':'#a'),id
+}));
+function fit(){
+  for(const {box,id} of cases)box.style.transform='scale('+Math.min((innerHeight-108)/box.height,innerWidth*(id==='desktop'?.72:.25)/box.width)+')';
+}
+fit();window.addEventListener('resize',fit);
+const tick=()=>new Promise(r=>requestAnimationFrame(r));
+function seek(box,n){
+  const w=box.contentWindow;
+  const max=w.document.documentElement.scrollHeight-w.innerHeight;
+  w.scrollTo({top:Math.round(n*max/239),behavior:'instant'});
+}
+for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>cases.forEach(({box})=>seek(box,+b.dataset.frame));
+async function audit({box,log,id}){
+  const d=box.contentDocument,w=box.contentWindow,c=d.querySelector('canvas');
+  await d.fonts.ready;
+  let miss=[],overflow=new Set(),layers=new Set(),maxWait=0,near=0;
+  const thumb=document.createElement('canvas');
+  thumb.width=96;thumb.height=54;
+  const ctx=thumb.getContext('2d',{willReadFrequently:true});
+  const seen=new Set();
+  for(let n=0;n<240;n++){
+    seek(box,n);
+    const start=performance.now();
+    do{await tick()}while(+c.dataset.frame!==n+1&&performance.now()-start<550);
+    if(+c.dataset.frame!==n+1)miss.push(n+1);
+    maxWait=Math.max(maxWait,Math.round(performance.now()-start));
+    ctx.drawImage(c,0,0,96,54);
+    const pixels=ctx.getImageData(0,0,96,54).data;
+    let hash=0;
+    for(let x=0;x<pixels.length;x+=4)hash=(Math.imul(hash,31)+pixels[x])|0;
+    seen.add(hash);
+    const image=c.getBoundingClientRect();
+    for(const node of d.querySelectorAll('.glass')){
+      const r=node.getBoundingClientRect();
+      if(!r.height||r.top>w.innerHeight||r.bottom<0)continue;
+      const s=w.getComputedStyle(node);
+      if(s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none')layers.add(node.className);
+      if(node.scrollWidth>node.clientWidth+2||r.left<-1||r.right>w.innerWidth+1)overflow.add(node.className);
+      for(const text of node.querySelectorAll('p,h1,h2,h3,li,small,dt,dd,label')){
+        const t=text.getBoundingClientRect();
+        if(t.top>w.innerHeight||t.bottom<0||!t.width)continue;
+        if(t.right>w.innerWidth+1||t.left<-1)overflow.add(text.textContent.slice(0,18));
+        const x=Math.floor(96*((t.left+t.right)/2-image.left)/image.width);
+        const y=Math.floor(54*((t.top+t.bottom)/2-image.top)/image.height);
+        const k=(y*96+x)*4;
+        if(pixels[k]*.21+pixels[k+1]*.72+pixels[k+2]*.07>135&&w.getComputedStyle(text).textShadow==='none')near++;
+      }
+    }
+    log.textContent=id+' '+(n+1)+'/240 '+c.dataset.engine+' unique '+seen.size+' missed '+miss.length+' max '+maxWait+'ms unshadowed '+near+' overflow '+([...overflow].join(',')||'none')+' fills '+([...layers].join(',')||'none');
+  }
+}
+const run=document.getElementById('run');
+run.onclick=async()=>{run.disabled=true;try{await Promise.all(cases.map(audit))}catch(e){run.textContent=String(e)}finally{run.disabled=false}};
+const flow=document.getElementById('flow');
+async function sweep({box,log,id},duration=6000){
+  const c=box.contentDocument.querySelector('canvas');
+  seek(box,0);
+  const wait=performance.now();
+  while(c.dataset.frame!=='1'&&performance.now()-wait<800)await tick();
+  let start=performance.now(),change=start,last=1,longest=0,count=0,stalls=0,worst=0;
+  while(true){
+    const now=await tick(),t=Math.min(2,(now-start)/duration);
+    const dest=239*(1-Math.abs(1-t));
+    seek(box,dest);
+    const seen=Number(c.dataset.frame);
+    if(seen!==last){
+      longest=Math.max(longest,now-change);
+      if(now-change>150)stalls++;
+      count++;last=seen;change=now;
+    }
+    worst=Math.max(worst,Math.abs(dest+1-seen));
+    if(t===2)break;
+  }
+  log.textContent=log.textContent.split(' | ')[0]+' | '+duration+'ms sweep '+count+' changes, max '+Math.round(longest)+'ms, stalls >150ms '+stalls+', lag '+worst.toFixed(1);
+}
+const fast=document.getElementById('fast');
+async function exercise(duration){
+  run.disabled=flow.disabled=fast.disabled=true;
+  try{await Promise.all(cases.map(view=>sweep(view,duration)))}
+  finally{run.disabled=flow.disabled=fast.disabled=false}
+}
+flow.onclick=()=>exercise(6000);
+fast.onclick=()=>exercise(1500);
+window.onload=async()=>{await run.onclick();await flow.onclick();await fast.onclick()};
+</script>

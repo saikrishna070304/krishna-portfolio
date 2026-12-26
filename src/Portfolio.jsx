@@ -1,13 +1,14 @@
-import {adaptGlass} from './glass';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Icon,ResumeLink,Socials} from './UI';
 import {ToolsProvider,Workspace} from './Workspace';
 import {Landing} from './Sections';
+import {adaptTextShadows} from './glass';
 import {Finder} from './Finder';
-import {sections,useNavigation} from './navigation';
+import {primarySections,secondarySections,sections,useNavigation} from './navigation';
 
 function Header({find,controls:{reading,setReading,paused,setPaused}}){
   const [open,setOpen]=useState(false);
+  const [more,setMore]=useState(false);
   const [current,setCurrent]=useState('home');
   const toggle=useRef();
   useLayoutEffect(()=>{
@@ -33,7 +34,7 @@ function Header({find,controls:{reading,setReading,paused,setPaused}}){
     return ()=>{observer.disconnect();window.removeEventListener('scroll',update);window.removeEventListener('resize',measure)};
   },[]);
   useEffect(()=>{
-    if(!open)return;
+    if(!open){setMore(false);return}
     const close=()=>setOpen(false);
     const esc=e=>{if(e.key==='Escape'){close();toggle.current.focus()}};
     const outside=e=>{if(!e.target.closest('header'))close()};
@@ -46,22 +47,42 @@ function Header({find,controls:{reading,setReading,paused,setPaused}}){
       document.removeEventListener('pointerdown',outside);
     }
   },[open]);
-  return <header className={'topbar'+(open?' expanded':'')} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
+  const activeLink=current==='featured'?'projects':current;
+  const motionLabel=reading?'Animation paused':paused?'Resume animation':'Pause animation';
+  return <header className="topbar" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
     <div className="wrap toolbar glass">
-      <a className="wordmark" href="#home" onClick={()=>setOpen(false)}>Krishna<span>.</span></a>
-      <nav aria-label="Main" id="menu" onClick={()=>setOpen(false)}>
-        {sections.map(([id,label,short])=><a key={id} aria-label={label} aria-current={id===current?'location':undefined} href={'#'+id}>{short?<><span className="nav-short">{short}</span><span className="nav-full">{label}</span></>:label}</a>)}
+      <a className="wordmark" href="#home" aria-label="Krishna, home" onClick={()=>setOpen(false)}>Krishna<span>.</span></a>
+      <nav aria-label="Main" className="primary-nav" onClick={()=>setOpen(false)}>
+        {primarySections.map(([id,label,short])=><a key={id} aria-current={id===activeLink?'location':undefined} href={'#'+id}>{short||label}</a>)}
       </nav>
       <div className="header-tools">
-        <button className="find motion" aria-label={reading?'Animation paused in reading mode':paused?'Resume animation':'Pause animation'} disabled={reading}
-          title={reading?'Animation is paused in reading mode':paused?'Resume animation':'Pause animation'} onClick={()=>setPaused(!paused)}><Icon id={paused||reading?'play':'pause'} size={18}/></button>
-        <button className="find reading" aria-label="Reading mode" aria-pressed={reading} title={reading?'Exit reading mode':'Reading mode · higher contrast and still portrait'} onClick={()=>setReading(!reading)}><Icon id="book" size={19}/></button>
         <button aria-label="Search portfolio"  aria-keyshortcuts="/" title="Search portfolio (/)" className="find" onClick={()=>{setOpen(false);find()}}><Icon id="search" size={19}/></button>
         <ResumeLink/>
-        <button className="toggle" ref={toggle} aria-controls="menu" aria-expanded={open} aria-label={open?'Close menu':'Open menu'} onClick={()=>{
-          setOpen(!open);
-          if(!open)requestAnimationFrame(()=>document.querySelector('#menu a')?.focus({preventScroll:true}));
-        }}><Icon id={open?'close':'menu'} size={26}/></button>
+        <button className="toggle" ref={toggle} aria-controls="menu" aria-expanded={open} aria-label={open?'Close menu':'Open menu'}
+          onClick={()=>setOpen(!open)}><Icon id={open?'close':'menu'} size={24}/></button>
+      </div>
+      <div className="more-panel glass" id="menu" hidden={!open}>
+        <div role="navigation" aria-label="Portfolio sections">
+          <div className="compact-links" onClick={()=>setOpen(false)}>
+            {[sections[0],...primarySections].map(([id,label,short])=>
+              <a key={id} aria-current={id===activeLink?'location':undefined} href={'#'+id}>{short||label}</a>)}
+          </div>
+          <button className="more-sections" aria-controls="other-sections" aria-expanded={more} onClick={()=>setMore(!more)}>
+            More sections <Icon id={more?'minus':'plus'} size={17}/>
+          </button>
+          <div id="other-sections" onClick={()=>setOpen(false)}>
+            {secondarySections.map(([id,label])=><a key={id} aria-current={current===id?'location':undefined}
+              href={'#'+id}>{label}<Icon id="up" size={15}/></a>)}
+          </div>
+        </div>
+        <div className="view-options">
+          <button aria-pressed={reading} title="Stronger text shadows and still portrait" onClick={()=>setReading(!reading)}>
+            <Icon id="book" size={18}/>Reading mode<Icon id={reading?'check':'plus'} size={16}/>
+          </button>
+          <button disabled={reading} title={reading?'Animation is paused in reading mode':motionLabel} onClick={()=>setPaused(!paused)}>
+            <Icon id={paused||reading?'play':'pause'} size={18}/>{motionLabel}
+          </button>
+        </div>
       </div>
       <span className="progress" aria-hidden="true"/>
       <span className="motion-status" role="status" hidden><span className="sr-only">Preparing portrait animation</span></span>
@@ -70,6 +91,7 @@ function Header({find,controls:{reading,setReading,paused,setPaused}}){
 }
 export function Portfolio({portrait,controls}){
   const content=useRef(null);
+  useEffect(adaptTextShadows,[]);
   const [tool,openTool]=useState(null);
   const [recruiting,recruit]=useState(false);
   const [finding,find]=useState(false);
@@ -86,34 +108,37 @@ export function Portfolio({portrait,controls}){
     }
     wasOpen.current=overlay;
   },[overlay]);
-  useLayoutEffect(adaptGlass,[]);
   useLayoutEffect(()=>{
     const page=content.current;
     const progress=document.querySelector('.progress');
-    const backdrop=document.querySelector('.backdrop');
-    let viewport,narrow,range;
+    let viewport,narrow,range,frame=0;
     const clip=()=>{
+      frame=0;
+      const y=Math.max(0,scrollY);
       const cut=narrow&&viewport>=530?Math.min(1,Math.max(0,(scrollY-viewport*.12)/(viewport*.68))):0;
       const shield=Math.round(cut*viewport*.185);
-      if(page.dataset.shield!==String(shield)){
-        page.dataset.shield=String(shield);
-        backdrop.style.setProperty('--shield',shield+'px');
-      }
-      page.style.clipPath='inset(calc('+Math.max(0,scrollY)+'px + var(--nav) + '+shield+'px) 0 0)';
-      progress.style.transform='scaleX('+Math.min(1,Math.max(scrollY,0)/range)+')';
+      page.style.clipPath='inset(calc('+y+'px + var(--nav) + '+shield+'px) 0 0)';
+      progress.style.transform='scaleX('+Math.min(1,y/range)+')';
     };
+    const onScroll=()=>{if(!frame)frame=requestAnimationFrame(clip)};
     const measure=()=>{
       viewport=innerHeight;
       narrow=innerWidth<=1000||innerWidth<=viewport;
       range=Math.max(1,document.documentElement.scrollHeight-viewport);
+      cancelAnimationFrame(frame);
       clip();
     };
     measure();
     const resize=new ResizeObserver(measure);
     resize.observe(page);
     window.addEventListener('resize',measure);
-    window.addEventListener('scroll',clip,{passive:true});
-    return ()=>{window.removeEventListener('resize',measure);resize.disconnect();window.removeEventListener('scroll',clip)};
+    window.addEventListener('scroll',onScroll,{passive:true});
+    return ()=>{
+      window.removeEventListener('resize',measure);
+      window.removeEventListener('scroll',onScroll);
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+    };
   },[]);
   useEffect(()=>{
     const key=e=>{
@@ -182,7 +207,7 @@ export function Portfolio({portrait,controls}){
     };
   },[]);
   return <>
-    <div className="backdrop"  aria-hidden="true"><div id="portrait">{portrait}</div></div>
+    <div className="backdrop" aria-hidden="true"><div id="portrait">{portrait}</div></div>
     <div className={'site'+(overlay?' finding':'')} onClick={follow} onFocusCapture={e=>{
       if(!e.target.closest('dialog'))opener.current=e.target;
     }}>

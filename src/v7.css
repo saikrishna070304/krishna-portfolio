@@ -1,18 +1,10 @@
-/* Local luminance drives a transparent tint. Keep text and rims inexpensive to paint. */
-:root {--shadow:0 1px 1px #0d020cfa;--nav-gap:18px}
+/* Keep text legible over the moving portrait without tinting the panels. */
+:root {--shadow:0 1px 2px #10050f,0 1px 5px #10050fee,0 0 12px #10050f99;--nav-gap:18px}
 main,main *,footer,.toolbar,.section :is(.project,.paper),.project-body .points {text-shadow:var(--shadow)}
 :where(main) .pill.primary,:where(main) .pill.primary * {text-shadow:none}
 .glass,.glass:is(:hover,:focus-within) {box-shadow:none}
 .glass:not(:hover)::before{display:none}
-html:not([data-reading]) .site .glass {
- background-color:rgb(20 4 16 / var(--veil,.14));
- transition:border-color .16s;
-}
-html:not([data-reading]) .site .toolbar.glass{background-color:rgb(18 3 16 / max(.27,var(--veil,.27)))}
-@media (prefers-contrast:more) {
- html:not([data-reading]) .site .glass{background-color:#180914e0}
-}
-html[data-reading] .site .glass {background-color:#190719df}
+html .site .glass {transition:border-color .16s}
 @media (prefers-reduced-motion:no-preference){
  .entered {animation:arrive .25s cubic-bezier(.18,.65,.32,1)}
  @keyframes arrive {from{opacity:.87;translate:0 6px} to{opacity:1;translate:0 0}}
@@ -49,7 +41,6 @@ html[data-reading] .site .glass {background-color:#190719df}
 }
 @media(max-width:1000px) and (min-height:530px),(max-aspect-ratio:1/1) and (min-height:530px) {
  :root{--nav-gap:calc(18.5svh + 17px)}
- #portrait{transform:translate(-50%,calc(-50% - var(--shield)*.66))}
  .hero .focus p{font-size:clamp(15px,2svh,17px);line-height:1.38}
  .hero .focus .areas{margin-bottom:.84em;padding-top:.56em;font-size:clamp(13px,3.42vw,16px)}
  .hero .metrics a{min-width:0}
@@ -59,8 +50,7 @@ html[data-reading] .site .glass {background-color:#190719df}
  .section .glass button,.section .glass a{overflow-wrap:anywhere}
 }
 @media(max-aspect-ratio:4/5) {
- #portrait{width:160lvh;top:45lvh;mask-image:linear-gradient(black 0% 78%,transparent)}
- .hero .identity {margin-bottom:clamp(38px,calc(47svh - 153px),48svh)}
+ .hero .identity {margin-bottom:clamp(38px,calc(59svh - 153px),60svh)}
  .hero .focus {padding:.98em 1.12em}
  .hero .focus .disciplines {font-size:clamp(21px,5.65vw,31px)}
  .hero .focus p{margin:.51em 0 .66em}
@@ -85,7 +75,9 @@ html[data-reading] .site .glass {background-color:#190719df}
   .hero .identity,.hero .focus,.hero-base>*,.split>:first-child,.split>:nth-child(2),.map-source,.map-results {transition:translate .16s ease}
 }
 @media (max-aspect-ratio:4/5) {
-  #portrait {width:max(200vw,160svh);top:max(56.25vw,45svh)}
+  /* Match the center half encoded by the phone track, at the same scale. */
+  #portrait {width:max(100vw,88.889lvh);aspect-ratio:8/9;top:0;transform:translateX(-50%)}
+  html[data-optimized] #portrait {background-image:url('/motion/phone-start.webp')}
   .hero .metrics a {padding-block:.6em}
   .hero .roles button {padding-block:.72em}
 }

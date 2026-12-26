@@ -1,14 +1,11 @@
 import React,{createContext,useContext,useLayoutEffect,useRef} from 'react';
 import {Icon} from './UI';
-import {Demo} from './Demo';
-import {projects} from './profile';
-
+import {Demo,demos} from './Demo';
 const Tools=createContext(null);
 export const ToolsProvider=Tools.Provider;
-export const useTools=()=>useContext(Tools);
 export function Launch({project}){
-  const open=useTools();
-  if(!projects.slice(0,3).includes(project))return null;
+  const open=useContext(Tools);
+  if(!demos.some(d=>d.id===project.id))return null;
   return <button className="demo-launch" aria-haspopup="dialog" onClick={()=>open({type:'demo',id:project.id})}>
     <Icon id="play" size={16}/>Try demo
   </button>

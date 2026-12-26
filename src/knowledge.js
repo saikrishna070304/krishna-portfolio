@@ -20,7 +20,6 @@ const evidence=[
   [/^Git/,[0],[0,3,4,5,6]],
   [/^(Spring Boot|Microservices)/,[2],[]],
   [/^(HTML|CSS|JavaScript)/,[],[1,3,4,5,6]],
-  [/^React/,[],[5,6]],
   [/^C$/,[],[],[4]],
   [/^(Jira|ServiceNow|Root Cause|SOP|Cross-Functional|Tableau)/,[0],[]]
 ];

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {projects,jobs,skills,credentials,education,roles,name,email,phone} from './profile';
+import {projects,jobs,skills,credentials,education,roles,name,email,phone,testimonials} from './profile';
 import {areaID,jobID,skillID,wordsMatch} from './navigation';
 import {Icon} from './UI';
 
@@ -19,6 +19,7 @@ const shortcuts=[
   entry('credentials','Learning','Certifications & achievements','credentials','award'),
   entry('education','Education','Academic background','degree college school','book'),
   entry('beyond-work','Beyond Work','Personal interests','hobbies reading music sports novels learning new technologies','music'),
+  ...(testimonials.length?[entry('testimonials','Experience','Testimonials','recommendations feedback')]:[]),
   entry('contact','Connect','Contact Krishna',[email,phone,name,'Hyderabad India LinkedIn GitHub Trailhead resume résumé download'].join(' '),'email')
 ];
 const entries=[

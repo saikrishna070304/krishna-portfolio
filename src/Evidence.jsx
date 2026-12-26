@@ -1,15 +1,6 @@
 import React from 'react';
 import {Out,Icon} from './UI';
-import {resume,links} from './profile';
-import {assetRoot} from './sequence';
-
-const samples={
-  'e-commerce':['Cart logic','e-commerce-store/blob/main/script.js#L4-L53','store.jpg'],
-  'meal-finder':['Recipe API request','Meal-Finder/blob/main/app.js#L72-L110','recipes.jpg'],
-  'digital-resume':['Page markup','digital-resume/blob/main/index.html']
-};
-const capture=name=>globalThis.krishnaEvidence?.[name]||assetRoot+'evidence/'+name;
-
+import {resume} from './profile';
 const proof={
  'sales-analytics':{
    intent:'Manual validation slowed reporting for regional sales teams.',
@@ -30,13 +21,13 @@ const proof={
    source:'The résumé reports the change in manual entry. The internship certificate documents the Salesforce training.',
    url:'https://smartinternz.com/internships/salesforce_certificates/c2108e7d19cff3b516eaaf618574aeec'
  },
- 'e-commerce':{intent:'Shoppers needed a cart that worked on smaller screens.',change:'I paired the responsive storefront with a JavaScript cart. The public repository shows the storefront. My résumé also describes a separate SQL load simulation.',page:3},
+ 'e-commerce':{intent:'Shoppers needed a cart that worked on smaller screens.',change:'I paired the responsive storefront with a JavaScript cart. The store checks stock at checkout. My résumé also describes a separate SQL load simulation.',page:3},
  'meal-finder':{intent:'A fixed recipe list limits what people can discover.',change:'I connected search to a live REST API and rendered the returned meals for mobile and desktop.',page:3},
- 'atelier':{intent:'A closet needs a usable collection before it can suggest outfits.',change:'I designed an image upload and organization flow that feeds the outfit matcher. This project is still in development.',page:3},
+ 'atelier':{intent:'Virtual fittings need to work even when a phone loses connectivity.',change:'The Android app processes fitting inputs locally and saves progress so interrupted runs can resume.',page:3},
  'digital-resume':{intent:'A résumé needs to stay readable across screen sizes.',change:'I organized experience, skills and direct contact links in a responsive page. The repository shows the public web version.',page:3}
 };
 export function Evidence({project}){
- const record=proof[project.id],sample=samples[project.id];
+ const record=proof[project.id];
  return <div className="proof">
   <h4>Challenge and solution</h4>
   <p>{record.intent}</p><p>{record.change}</p>
@@ -49,8 +40,6 @@ export function Evidence({project}){
   {record.checks&&<div id="dataset-results" className="qc-list"><strong>Project-R · Dataset validation</strong>{record.checks.map(([v,label])=><div key={label}><b>{v}</b> {label}</div>)}</div>}
   {record.source&&<p className="evidence-note">{record.source}</p>}
   <div className="proof-links">
-   {sample&&<Out href={links.GitHub+'/'+sample[1]}>{sample[0]} on GitHub <Icon id="up" size={15}/></Out>}
-   {sample?.[2]&&(globalThis.krishnaEvidence?<a href={capture(sample[2])} download={sample[2]}>Download project screenshot</a>:<Out href={capture(sample[2])}>Project screenshot <Icon id="up" size={15}/></Out>)}
    <a href={resume} download="Krishna-Resume.pdf"><Icon id="file" size={17}/>Résumé · p. {record.page}</a>
    {record.url&&<Out href={record.url}>Internship certificate</Out>}
    {project.id==='project-r'&&<a href="#skills-ai">AI skills</a>}

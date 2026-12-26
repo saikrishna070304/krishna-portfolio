@@ -4,13 +4,17 @@
 
 [![Krishna Modukuri, Salesforce Certified Agentforce Specialist and Associate Analyst at Hitachi Digital](public/evidence/krishna-card.jpg)](https://saikrishna070304.github.io/krishna-portfolio/)
 
-I built this single-page portfolio to show how I work with Salesforce, enterprise data quality and generative AI. Each headline result links to its supporting work, dataset checks or credential. Visitors can explore the three featured projects, compare seven case studies and download a summary for a specific role.
+My portfolio focuses on Salesforce automation and reporting. Visitors can try a scholarship approval workflow, explore a regional sales dashboard and test a simulated Project-R command. The project directory links directly to the store, Meal Finder, Digital Resume and Krishna Atelier, with a GitHub link for each. The About section and Recruiter view offer separate Salesforce, data and AI summaries.
 
 ## How it works
 
-- **Portrait animation** — The browser follows scroll position through 240 frames in either direction. It decodes small groups ahead of the current frame, with a still-image fallback and support for reduced motion.
-- **Adaptive glass** — Each panel adjusts its tint using brightness samples prepared from the portrait. The original face stays sharp.
+- **Portrait animation** — Slow scrolling blends neighboring frames. As scroll speed increases, the renderer shortens the easing time to zero and prioritizes frames in the direction of travel. Phones load a 960 × 1080 WebP poster first, then prepare the first motion segment after a short delay or on scroll. Reduced motion, data saver and 2G connections start with a still portrait. The menu can resume playback.
+- **Transparent panels** — Text shadows adapt to the brightness of the portrait behind each panel. A thin outline and heavier body type help keep words legible. The portrait retains its original brightness, including in reading mode, which pauses motion and strengthens text shadows.
 - **Recruiter tools** — Search, comparison, role summaries and PDF exports run in the browser. Job descriptions stay on the device. The interactive project demonstrations use sample data.
+
+## Professional recommendations
+
+The testimonials section, search result and menu link stay hidden until `testimonials` in `src/profile.js` has an entry. For each approved recommendation, include the exact `quote`, the author’s `name`, `role` and `company`. Add `source` if the author has a public HTTPS link to the original recommendation.
 
 ## Run locally
 
@@ -21,13 +25,19 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To check the media, skill references and job-matching examples, then produce a static build, run the following commands.
+Open the local URL printed by Vite. To check the media, navigation, project links, demos, skill references and job matching, then produce a static build, run the following commands.
 
 ```sh
 npm test
 npm run build
 npm run preview
 ```
+
+## Frame review
+
+With the dev server running, open `/frame-review.html` on the local site. Keep the tab visible until both reports finish. The page checks 240 scroll positions at 1440 × 900 and 390 × 844, samples the portrait pixels, checks for overflow and panel fills, then scrolls down and back over 12 seconds and repeats the trip in 3 seconds. The controls let you inspect individual sections again.
+
+The reported gap measures changes of source frame number, excluding intermediate blends. Both previews run on the same browser and hardware. Use a phone for device-specific timing. The review page is separate from the production build.
 
 ## Deployment
 
@@ -47,7 +57,7 @@ Run `npm run build` and serve the contents of `dist/` over HTTPS. Preserve the f
 | --- | --- |
 | `src/profile.js` | Career history, projects, skills and credentials |
 | `src/renderer.js`, `src/track.js` | Scroll rendering, decoding and prefetch |
-| `src/glass.js`, `src/contrast.js` | Panel transparency and brightness data |
+| `src/v7.css`, `src/portfolio.css` | Transparent panels and responsive layouts |
 | `src/Evidence.jsx`, `src/Architecture.jsx` | Case studies, evidence and diagrams |
 | `public/frames/`, `public/motion/` | Complete optimized portrait sequence |
 | `public/evidence/` | Live project screenshots, certificate and social card |

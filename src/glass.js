@@ -1,20 +1,32 @@
 import {columns,rows,step,light} from './contrast';
 
-// Sample the visible overlap of each panel and the cover-scaled portrait.
-// Quantization and hysteresis keep the glass calm as the hand moves.
-export function adaptGlass(){
+// Use the precomputed brightness grid instead of reading pixels on scroll.
+// A small dead band prevents flicker as the portrait moves.
+export function shadowLevel(peak,average,previous='normal'){
+  const brightness=peak*.72+average*.28;
+  if(brightness>112||(previous==='strong'&&brightness>96))return 'strong';
+  if(brightness>72||(previous!=='normal'&&brightness>60))return 'medium';
+  return 'normal';
+}
+
+export function adaptTextShadows(){
   const canvas=document.querySelector('#portrait canvas');
   const visible=new Set(),observed=new Set();
   let pending=0,timer=0,previous=-Infinity;
   function refresh(){
     pending=0;
     previous=performance.now();
-    if(document.hidden||document.documentElement.hasAttribute('data-reading'))return;
+    if(document.hidden)return;
     const box=canvas.getBoundingClientRect();
     if(!box.width||!box.height)return;
     const start=Math.floor((Number(canvas.dataset.frame||1)-1)/step)*columns*rows;
     const updates=[];
-    const col=x=>Math.max(0,Math.min(columns-1,Math.floor((x-box.left)*columns/box.width)));
+    // The phone track holds only the middle half of each source frame.
+    const phone=canvas.width===960;
+    const col=x=>{
+      const u=(x-box.left)/box.width;
+      return Math.max(0,Math.min(columns-1,Math.floor(columns*(phone ? .25+u*.5 : u))));
+    };
     const row=y=>Math.max(0,Math.min(rows-1,Math.floor((y-box.top)*rows/box.height)));
     for(const panel of visible){
       const r=panel.getBoundingClientRect();
@@ -26,17 +38,14 @@ export function adaptGlass(){
         peak=Math.max(peak,l);
         total+=l;n++;
       }
-      const blend=(peak*.68+total/Math.max(1,n)*.32);
-      const alpha=Math.min(.48,Math.max(.055,(blend-68)/270));
-      const tone=Math.round(alpha*20)/20;
-      if(!panel.style.getPropertyValue('--veil')||Math.abs(+panel.style.getPropertyValue('--veil')-alpha)>.055)
-        updates.push([panel,String(tone)]);
+      const level=shadowLevel(peak,total/Math.max(1,n),panel.dataset.light);
+      if(panel.dataset.light!==level)updates.push([panel,level]);
     }
-    for(const [p,a] of updates)p.style.setProperty('--veil',a);
+    for(const [p,level] of updates)p.dataset.light=level;
   }
   function schedule(){
     if(pending||timer)return;
-    const delay=95-(performance.now()-previous);
+    const delay=58-(performance.now()-previous);
     if(delay>0)timer=setTimeout(()=>{timer=0;pending=requestAnimationFrame(refresh)},delay);
     else pending=requestAnimationFrame(refresh);
   }
@@ -46,21 +55,23 @@ export function adaptGlass(){
   });
   function discover(){
     for(const node of observed)if(!node.isConnected){observed.delete(node);visible.delete(node);observer.unobserve(node)}
-    for(const node of document.querySelectorAll('.site .glass'))if(!observed.has(node)){observed.add(node);observer.observe(node)}
+    for(const node of document.querySelectorAll('.glass'))if(!observed.has(node)){observed.add(node);observer.observe(node)}
     schedule();
   }
   discover();
   const changed=new MutationObserver(discover);
-  changed.observe(document.querySelector('.site'),{childList:true,subtree:true});
+  changed.observe(document.body,{childList:true,subtree:true});
   const size=new ResizeObserver(schedule);
   size.observe(document.querySelector('#app'));
   const frame=new MutationObserver(schedule);
   frame.observe(canvas,{attributes:true,attributeFilter:['data-frame']});
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule);
+  document.addEventListener('visibilitychange',schedule);
   return ()=>{
     observer.disconnect();changed.disconnect();size.disconnect();frame.disconnect();
     window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);
+    document.removeEventListener('visibilitychange',schedule);
     cancelAnimationFrame(pending);clearTimeout(timer);
   };
 }

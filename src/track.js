@@ -39,6 +39,7 @@ async function receive(response,packets,update,signal){
 export function createTrack(variant,onFrame,onFailure){
   const embedded=globalThis.krishnaTrack;
   const tag=embedded?'wide':variant;
+  const phone=tag==='phone';
   const decoderConfig=config(tag);
   const frames=new Map(),segments=new Map(),pending=new Map();
   let groups=[],stopped=false,paused=false;
@@ -136,12 +137,16 @@ export function createTrack(variant,onFrame,onFailure){
       }catch{fail();return}
     }
   }
-  function prepare(i,dir){
+  function prepare(i,dir,fast=false){
     if(stopped||paused)return;
     const g=Math.floor(i/GROUP),id=Math.floor(i/SEGMENT);
-    const next=[g,g+dir,g+dir*2,g-dir,g+dir*3].filter(n=>n>=0&&n<COUNT/GROUP);
+    // Keep a short reverse buffer and fetch the next phone segment only
+    // when the playhead approaches that boundary.
+    const candidates=phone?[g,g+dir,fast?g+2*dir:g-dir]:[g,g+dir,g+dir*2,g-dir,g+dir*3];
+    const next=candidates.filter(n=>n>=0&&n<COUNT/GROUP);
+    const nearEdge=fast||(dir>0?i%SEGMENT>=SEGMENT-2*GROUP:i%SEGMENT<2*GROUP);
     if(next.length===groups.length&&next.every((n,k)=>groups[k]===n)){
-      if(i>0)load(id+dir,'low');
+      if(i>0&&(!phone||nearEdge))load(id+dir,'low');
       return;
     }
     groups=next;
@@ -154,12 +159,18 @@ export function createTrack(variant,onFrame,onFailure){
       if(Math.abs(key-id)>1){controller.abort();pending.delete(key);segments.delete(key)}
     }
     load(id,'high');
-    if(i>0||dir<0)load(id+dir,'low');
-    if(i%SEGMENT<GROUP&&dir>0||i%SEGMENT>=SEGMENT-GROUP&&dir<0)load(id-dir,'low');
+    if((i>0||dir<0)&&(!phone||nearEdge))load(id+dir,'low');
+    if(!phone&&(dir>0?i%SEGMENT<GROUP:i%SEGMENT>=SEGMENT-GROUP))load(id-dir,'low');
     pump();
   }
   return {prepare,get:i=>frames.get(i),pause(stop){
     paused=stop;
-    if(stop){groups=[];for(const frame of frames.values())frame.close();frames.clear()}
+    if(stop){
+      groups=[];
+      for(const frame of frames.values())frame.close();
+      frames.clear();
+      for(const [id,controller] of pending){controller.abort();segments.delete(id)}
+      pending.clear();
+    }
   },close};
 }

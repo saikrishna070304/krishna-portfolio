@@ -1,12 +1,15 @@
 import {useEffect, useLayoutEffect, useState} from 'react';
-import {projects,skills,jobs,roles} from './profile';
+import {projects,skills,jobs,roles,testimonials} from './profile';
 
 export const sections=[
   ['home','Home'],['about','About'],['experience','Experience'],
-  ['featured','Featured Projects','Featured'],['projects','All Projects'],
+  ['featured','Featured Projects'],['projects','All Projects','Projects'],
   ['skills','Technical Skills','Skills'],['credentials','Certifications'],
-  ['education','Education'],['beyond-work','Beyond Work'],['contact','Contact']
+  ['education','Education'],['beyond-work','Beyond Work'],
+  ...(testimonials.length?[['testimonials','Testimonials']]:[]),['contact','Contact']
 ];
+export const primarySections=sections.filter(([id])=>['about','experience','projects','skills','contact'].includes(id));
+export const secondarySections=sections.filter(section=>section[0]!=='home'&&!primarySections.includes(section));
 export const jobID=i=>['hitachi-digital','smartinternz','hydro-tribe'][i];
 export const skillID=s=>'skills-'+s.id;
 export const areaID=area=>'projects-'+area.toLowerCase();

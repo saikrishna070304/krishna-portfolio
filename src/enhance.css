@@ -2,10 +2,6 @@
 :root {--shade:.88;--shadow:0 1px 3px #0b020aff,0 2px 8px rgb(17 3 10 / var(--shade));--bright:#ff9a66}
 #portrait canvas {width:100%;height:100%}
 main,footer,.toolbar,#job-details .points,.project-body .points,.body-copy,.level li,.recruiter,.finder {text-shadow:var(--shadow)}
-.glass {
-  background:radial-gradient(175px circle at var(--px,0) var(--py,0),rgb(255 255 255 / var(--glint,0)),transparent),
-    linear-gradient(128deg,#ffffff17,transparent 32% 70%,#ffffff0c) padding-box;
-}
 @keyframes enter {from{translate:0 9px;opacity:.74}to{translate:0 0;opacity:1}}
 .entered {animation:enter .34s ease-out}
 @media(hover:hover) {
@@ -14,7 +10,7 @@ main,footer,.toolbar,#job-details .points,.project-body .points,.body-copy,.leve
 html[data-still] {scroll-behavior:auto}
 html[data-still] * {animation:none!important;transition:none!important}
 html[data-still] .glass {--glint:0!important}
-html[data-reading] .glass,html[data-reading] .expanded nav {background-color:#140b18a6;border-color:#ffffff6b}
+html[data-reading] .glass,html[data-reading] .expanded nav {border-color:#ffffff6b}
 html[data-reading] {--soft:white;--bright:#ffb289;--accent:#ff884f}
 html[data-reading] .label {color:#ffba93}
 html[data-reading] :is(.body-copy,.points,.org,.teaser,.level,.project-body p) {line-height:1.76}

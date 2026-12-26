@@ -4,10 +4,10 @@ const profiles=[
  ['Salesforce Certified Agentforce Specialist with hands-on experience in approval routing, Flow Builder and CRM reporting. At SmartInternz, I configured three workflow prototypes and managed a 15,746-row import.', 'I automated more than ten recurring tasks in the campus hiring workflow, reducing manual data entry by about 30%.'],
  ['I use SQL, Python and Core Java to audit more than 500 enterprise records a week at Hitachi Digital, maintaining 99.9% data and application accuracy.', 'I paired Salesforce reporting with Power BI and automated validation with Pandas, reducing manual cleaning by about 40%.'],
  ['I build evaluation datasets and test how AI assistants handle tool permissions and sensitive requests. Project-R combines four specialist agents with human approval and an independent stop command.', 'I checked 20,010 synthetic records across 28 categories and found zero exact duplicate prompts. Project-R is in progress.'],
- ['I am a Salesforce Certified Agentforce Specialist and Associate Analyst at Hitachi Digital, supporting Google Cloud. I audit more than 500 records a week using SQL, Python and Core Java, maintaining 99.9% accuracy.', 'My projects cover Salesforce automation, sales reporting and AI evaluation. I automated over ten recurring tasks and checked 20,010 synthetic records for Project-R.']
+ ['I’m a Salesforce Certified Agentforce Specialist. I used Flow Builder to automate over ten recurring hiring tasks, reducing manual data entry by about 30%.', 'As an Associate Analyst at Hitachi Digital, I support Google Cloud. I audit more than 500 records a week using SQL, Python and Core Java, maintaining 99.9% data and application accuracy.']
 ];
 export const summaryFor=selected=>profiles[selected??3];
-export const roleFor=selected=>roles[selected]?.title||'Salesforce, data engineering and generative AI';
+export const roleFor=selected=>roles[selected]?.title||'Salesforce automation and reporting';
 export const sectionsFor=result=>[
  ['Linked work or credentials',result.results.work],
  ['Listed skills',result.results.listed],
@@ -47,10 +47,12 @@ export function makeRows(selected,result,saved){
   }
   const picks=saved?projects.filter(p=>saved.includes(p.id)):
     result?projects.filter(p=>result.results.work.some(i=>i.connections.some(link=>link.id===p.id))).slice(0,3):
-    (selected==null?[0,1,2]:[[2,0],[0,3],[1]][selected]).map(i=>projects[i]);
+    (selected==null?[2,0,1]:[[2,0],[0,3],[1]][selected]).map(i=>projects[i]);
   if(picks.length)rows.push(['heading',saved?'Saved projects ('+picks.length+')':'Relevant projects']);
   for(const p of picks){
-    rows.push(['sub',p.title+(p.state?'  ·  '+p.state:'')],['text',p.teaser],['detail',p.stack.slice(0,4).join('  /  ')]);
+    rows.push(['sub',p.title+(p.state?'  ·  '+p.state:'')],['text',p.teaser]);
+    if(p.results?.length)rows.push(['detail',p.results.map(([value,label])=>value+' '+label).join('  ·  ')]);
+    rows.push(['detail',(p.tools??p.stack).join('  /  ')]);
     if(address())rows.push(['url',address()+'#'+p.id]);
     for(const [,url] of p.links||[])rows.push(['url',url]);
   }

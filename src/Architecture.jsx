@@ -29,13 +29,13 @@ const flows={
     ['Results','target','The page displays the returned meals across desktop and mobile layouts.']
   ],
   atelier:[
-    ['Upload','up','Users add images of their clothes to the app.'],
-    ['Closet','hanger','The wardrobe organizes clothing items in a personal collection.'],
-    ['Outfits','target','The matching workflow helps users put together outfits from the collection.']
+    ['Photos','up','The app prepares a pose and garment photo for a fitting.'],
+    ['Try-on','hanger','Six ONNX models run on the phone to generate and score fitting candidates.'],
+    ['Results','target','The app displays the selected fitting. The web demo shows recorded comparisons.']
   ],
   'digital-resume':[
     ['Profile','file','The résumé brings together experience, technical skills and projects.'],
-    ['Interface','code','Responsive React components adapt the résumé to different screens.'],
+    ['Interface','code','CSS media queries adapt the résumé to different screens.'],
     ['Contact','email','Direct contact links let visitors reach out from the résumé.']
   ]
 };
@@ -50,7 +50,7 @@ const traces={
   ['Application','Custom objects','Student record'],['GPA + need','Validation rules','Review queue'],['Interview status','Flow Builder','Reminder']],
  'e-commerce':[['Product data','Responsive UI','Shoe catalog'],['Selected shoe','JavaScript','Updated cart'],['Concurrent sessions','SQL schema','Load test']],
  'meal-finder':[['Search terms','Browser','Request'],['Request','REST API','Recipe data'],['Recipe data','JavaScript','Meal results']],
- atelier:[['Photo','Upload','Wardrobe item'],['Wardrobe items','Closet','Collection'],['Collection','Outfit matcher','Outfit idea']],
+ atelier:[['Photos','Preparation','Pose and garment'],['Inputs','ONNX Runtime','Candidates'],['Candidates','Scoring','Selected fitting']],
  'digital-resume':[['Résumé details','Sections','Profile'],['Profile','Web layout','Responsive page'],['Contact link','Browser','Email or profile']]
 };
 export function Architecture({project}){

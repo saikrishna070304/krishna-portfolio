@@ -4,9 +4,9 @@ import {catalog,related} from './knowledge';
 import {skills} from './profile';
 import {setFragment} from './navigation';
 
-const pinned=['python','salesforce','sql','power-bi','llm-evaluation'];
+const pinned=['salesforce','python','sql','power-bi','llm-evaluation'];
 export function TechnologyMap({route}){
-  const [selected,pick]=useState('python');
+  const [selected,pick]=useState(pinned[0]);
   const [filter,setFilter]=useState('All');
   const item=catalog.find(s=>s.key===selected)||catalog[0];
   const links=related(item);
@@ -24,7 +24,7 @@ export function TechnologyMap({route}){
   const visible=links.filter(l=>filter==='All'||l.group===filter);
   return <div id="technology-map" className="technology-map" role="region" aria-labelledby="map-title">
     <div className="map-source glass paper">
-      <p className="eyebrow">Skills in practice</p>
+      <a className="link back-skills" href="#skills">Back to skills <Icon id="up" size={16}/></a>
       <h3 id="map-title">Technology map<span>.</span></h3>
       <p>Follow a skill to the roles, projects and credentials where it appears.</p>
       <div className="option-row pins" role="group" aria-label="Popular skills">

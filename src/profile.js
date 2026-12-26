@@ -10,6 +10,9 @@ export const links = {
   Trailhead: 'https://www.salesforce.com/trailblazer/bcgdadi0y3ba36wz7w'
 };
 
+// Only publication-approved feedback belongs here. See README for the fields.
+export const testimonials = [];
+
 export const roles = [
   {title:'Salesforce Developer', label:'Salesforce Developer', lines:['Salesforce','Developer'], area:'Salesforce',
     intro:'I automate approvals, connect sales data and build dashboards with Salesforce.'},
@@ -49,11 +52,18 @@ export const jobs = [
   }
 ];
 
+function publicLinks(repo,label='Live product'){
+  const github=links.GitHub+'/'+repo;
+  return [[label,'https://saikrishna070304.github.io/'+repo+'/'],['GitHub',github]];
+}
+
 export const projects = [
   {
     id:'sales-analytics', title:'Sales Operations Analytics & Salesforce CRM Dashboard', short:'Sales operations analytics',
     group:'Data & CRM Analytics', areas:['Salesforce','Data'], icon:'chart', highlight:'1,000+ records',
-    teaser:'I connected Salesforce reporting to Power BI and cut manual data cleaning by about 40%.',
+    teaser:'I automated checks on Salesforce records and built a Power BI dashboard to compare sales, conversion rates and pipeline activity across regions.',
+    results:[['~40%','less manual cleaning'],['1,000+','CRM and sales records']],
+    tools:['Salesforce','Python','Pandas','SQL','Power BI'],
     stack:['Salesforce CRM (Custom Reports & Dashboards, Data Loader)','Python (Pandas)','SQL','Power BI','Git'],
     points:[
       'I built an end-to-end analytics pipeline for **1,000+ Salesforce CRM and sales records**. It reduced manual cleaning and gave stakeholders a clearer view of pipeline KPIs, trends and anomalies.',
@@ -64,7 +74,9 @@ export const projects = [
   {
     id:'project-r', title:'Project-R (R.A.D.H.A.) — Personal Multi-Agent AI Assistant', short:'Project-R (R.A.D.H.A.)',
     group:'Multi-agent AI', state:'In progress', areas:['AI','Data'], icon:'nodes', highlight:'20,010 records',
-    teaser:'A private voice and gesture assistant with four types of task agents and human approval for sensitive actions.',
+    teaser:'A personal assistant routes voice and gesture commands to specialist agents. It asks for approval before taking sensitive actions.',
+    results:[['20,010','dataset records'],['0','exact duplicate prompts']],
+    tools:['Python','LLMs','SQLite','MediaPipe','OpenCV'],
     stack:['OpenAI Codex','LLMs (Multi-Agent Orchestration)','Python','HTML / CSS / JavaScript','SQL (SQLite)','Microsoft Excel (Intent & NER Datasets)','Speech-to-Text / TTS','MediaPipe / OpenCV','Windows & Android Wrapper (Electron/Tauri or WebView/Capacitor)'],
     points:[
       'I designed **R.A.D.H.A. (Reasoning Autonomous Deep-learning Holographic Agent)** as a private assistant for Windows and Android. It supports voice interaction, camera-based hand-gesture tracking and three visual forms that users can switch between (brain, cyborg and human). Specialized agents handle research, coding, media and monitoring.',
@@ -76,7 +88,9 @@ export const projects = [
   {
     id:'crm-automation', title:'Salesforce CRM Automation Projects', short:'Salesforce CRM automation',
     group:'Salesforce Platform', areas:['Salesforce'], icon:'workflow', highlight:'10+ tasks automated',
-    teaser:'Two systems handle scholarship approvals and campus hiring, from interview reminders to placement reporting.',
+    teaser:'I built Salesforce workflows that route scholarship applications for review and keep campus recruiters up to date with interview reminders and candidate status changes.',
+    results:[['10+','hiring tasks automated'],['~30%','less manual entry']],
+    tools:['Salesforce','Sales Cloud','Flow Builder','Approval Processes'],
     stack:['Salesforce','Sales Cloud','Custom Objects','Validation Rules','Approval Processes','Flow Builder','Reports & Dashboards'],
     points:[
       '**Automated Student Scholarship Management System** — I reduced manual processing with Custom Objects, Validation Rules and an automated Approval Process that routes applications by GPA thresholds and financial need.',
@@ -85,32 +99,36 @@ export const projects = [
   },
   {
     id:'e-commerce',title:'E-commerce Store', group:'Web & Database', areas:['Web','Data'],icon:'bag',
-    teaser:'A responsive shoe store with a working shopping cart and a database tested under simulated peak traffic.',
-    stack:['HTML','CSS','JavaScript','SQL','GitHub Pages'],
+    teaser:'SHOOOZ lets shoppers filter shoes and sportswear by size or price, compare colors, save favorites and add items to their cart.',
+    results:[['81','styles'],['338','product variants']],
+    stack:['JavaScript','HTML','CSS','SQL','Cloudflare D1'],
     points:[
       'I built a mobile-friendly **shoe store** with a functional shopping cart and a responsive layout for multiple devices.',
       'I optimized the underlying **SQL database schema** to handle concurrent user sessions during a peak-traffic simulation.'
-    ],links:[['Live store','https://saikrishna070304.github.io/e-commerce-store/'],['GitHub repository',links.GitHub+'/e-commerce-store']]
+    ],links:publicLinks('e-commerce-store')
   },
   {
     id:'meal-finder',title:'Meal Finder Web App',group:'Frontend & REST APIs',areas:['Web'],icon:'meal',
-    teaser:'Live meal discovery across screen sizes, powered by a REST API.',
-    stack:['HTML','CSS','JavaScript','REST / Web APIs','GitHub Pages'],
+    teaser:'Search for a dish or browse categories to find recipes, ingredients and cooking instructions from TheMealDB.',
+    stack:['JavaScript','HTML','CSS','TheMealDB API','GitHub Pages'],
     points:['I replaced static meal browsing with instant, up-to-date results through a **live REST API** and responsive client-side data fetching across screen sizes.'],
-    links:[['Live app','https://saikrishna070304.github.io/Meal-Finder/'],['GitHub repository',links.GitHub+'/Meal-Finder']]
+    links:publicLinks('Meal-Finder')
   },
   {
-    id:'atelier', title:'Atelier — Closet Styling App',group:'Wardrobe & styling',state:'Almost complete',areas:['Web'],icon:'hanger',
-    teaser:'A personal wardrobe app for organizing clothes and matching outfits from uploaded images.',
-    stack:['OpenAI Codex','HTML5','CSS3 / Tailwind CSS','JavaScript / TypeScript','React / Vite','LocalStorage / IndexedDB (or SQLite / Supabase)','Git & GitHub'],
-    points:['I used **AI-assisted development** to build a wardrobe organization and outfit-styling app with image upload and outfit-matching workflows.']
+    id:'atelier', title:'Krishna Atelier',group:'Android & virtual try-on',areas:['AI','Web'],icon:'hanger',
+    teaser:'An Android wardrobe app that lets people try on clothes virtually, even offline. The web demo compares recorded fittings with the original photo.',
+    results:[['6','on-device models'],['3','looks in the web demo']],
+    stack:['Kotlin','Jetpack Compose','ONNX Runtime','Android'],
+    points:['The Android app runs the **virtual fitting room on the device**. It prepares the garment and pose, generates candidates and scores them locally.',
+      'The web demo uses **recorded examples** so visitors can compare outfits without installing the app.'],
+    links:[...publicLinks('krishna-atelier','Web demo'),['Android release',links.GitHub+'/krishna-atelier/releases/latest']]
   },
   {
     id:'digital-resume',title:'Digital Resume',group:'Web Portfolio',areas:['Web'],icon:'file',
-    teaser:'An interactive résumé with responsive layouts and direct contact links.',
-    stack:['OpenAI Codex','HTML5','CSS3 / Tailwind CSS','JavaScript / React','Responsive Web Design','Git & GitHub (GitHub Pages)'],
+    teaser:'A responsive résumé that brings together my background, skills, certificates and contact links on one page.',
+    stack:['HTML','CSS','JavaScript','GitHub Pages'],
     points:['I developed a responsive, interactive web résumé presenting my **experience, technical skills, projects and contact links**.'],
-    links:[['Live résumé','https://saikrishna070304.github.io/digital-resume/'],['GitHub repository',links.GitHub+'/digital-resume']]
+    links:publicLinks('digital-resume')
   }
 ];
 

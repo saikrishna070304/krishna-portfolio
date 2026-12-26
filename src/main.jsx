@@ -19,7 +19,7 @@ function Portrait({frozen}){
     let renderer=createRenderer(surface,active);
     let paused=true, requested=true, range=1;
     function follow(){
-      if(!paused)renderer.show(Math.round(Math.min(1,Math.max(0,scrollY/range))*(COUNT-1)));
+      if(!paused)renderer.show(Math.min(1,Math.max(0,scrollY/range))*(COUNT-1));
     }
     function measure(){
       range=Math.max(1,document.documentElement.scrollHeight-innerHeight);
@@ -60,11 +60,12 @@ function Portrait({frozen}){
 }
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const limited=()=>!!navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
 function App(){
-  const [paused,setPaused]=useState(reduced.matches);
+  const [paused,setPaused]=useState(()=>reduced.matches||limited());
   const [reading,setReading]=useState(false);
   useLayoutEffect(()=>{
-    const change=()=>setPaused(reduced.matches);
+    const change=()=>setPaused(reduced.matches||limited());
     reduced.addEventListener('change',change);
     return ()=>reduced.removeEventListener('change',change);
   },[]);
